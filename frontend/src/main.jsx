@@ -4,11 +4,14 @@ import 'leaflet/dist/leaflet.css'
 import './index.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import { SocketProvider } from './context/SocketContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>
-      <App />
+      <SocketProvider>
+        <App />
+      </SocketProvider>
     </ErrorBoundary>
   </StrictMode>,
 )
