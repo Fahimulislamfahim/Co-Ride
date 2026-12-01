@@ -1,4 +1,5 @@
 import Ride from '../models/Ride.js';
+import Booking from '../models/Booking.js';
 import mongoose from 'mongoose';
 
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -156,6 +157,23 @@ export const getMyPublishedRides = async (req, res) => {
   }
 };
 
+export const getAvailableRides = async (req, res) => {
+  try {
+    const rides = await Ride.find({
+      status: 'scheduled',
+      availableSeats: { $gt: 0 },
+      departureDate: { $gte: new Date() },
+    })
+      .populate('driver', 'name phone vehicle')
+      .sort({ departureDate: 1 })
+      .lean();
+
+    return res.status(200).json({ success: true, rides });
+  } catch (error) {
+    return res.status(500).json({ message: 'Could not fetch available rides' });
+  }
+};
+
 export const updateRideStatus = async (req, res) => {
   const { rideId } = req.params;
   const { status } = req.body ?? {};
@@ -179,6 +197,29 @@ export const updateRideStatus = async (req, res) => {
       return res.status(400).json({
         message: `Cannot change ride status from ${currentStatus} to ${status}`,
       });
+    }
+
+    if (status === 'en_route') {
+      const acceptedBookings = await Booking.countDocuments({
+        ride: ride._id,
+        status: 'accepted',
+      });
+      if (acceptedBookings === 0) {
+        return res.status(409).json({
+          message: 'At least one accepted passenger booking must be verified before starting this ride',
+        });
+      }
+
+      const unverifiedBookings = await Booking.countDocuments({
+        ride: ride._id,
+        status: 'accepted',
+        otpVerifiedAt: null,
+      });
+      if (unverifiedBookings > 0) {
+        return res.status(409).json({
+          message: 'Verify the OTP for every accepted passenger before starting this ride',
+        });
+      }
     }
 
     // Apply only if nobody changed the status since it was read.

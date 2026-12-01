@@ -129,6 +129,21 @@ function Bookings({ mode, refreshKey = 0, onChange }) {
           </div>
         )}
 
+        {mode === 'passenger' && booking.state === 'active' && (
+          <div className="passenger_otp_box" role="status">
+            {booking.otpVerifiedAt ? (
+              <span className="otp_verified_badge">Boarding verified</span>
+            ) : booking.otp ? (
+              <>
+                <span className="passenger_otp_label">Your boarding OTP</span>
+                <strong className="passenger_otp_code">{booking.otp}</strong>
+              </>
+            ) : (
+              <span className="passenger_otp_label">OTP expired or unavailable</span>
+            )}
+          </div>
+        )}
+
         {booking.state === 'completed' && (booking.reviewed
           ? <p className="booking_meta">You reviewed {booking.person.name}.</p>
           : <ReviewForm booking={booking} onDone={reviewDone} />)}

@@ -2,6 +2,7 @@ import express from 'express';
 import {
   cancelRide,
   createRide,
+  getAvailableRides,
   getMyPublishedRides,
   updateRideStatus,
 } from '../controllers/rideController.js';
@@ -16,6 +17,7 @@ router.post('/create', verifyToken, authorizeRoles('driver'), createRide);
 // Get my published rides (base and /my-rides alias)
 router.get('/my', verifyToken, authorizeRoles('driver'), getMyPublishedRides);
 router.get('/my-rides', verifyToken, authorizeRoles('driver'), getMyPublishedRides);
+router.get('/available', verifyToken, authorizeRoles('passenger'), getAvailableRides);
 
 // Update ride status (PATCH and PUT)
 router.patch('/:rideId/status', verifyToken, authorizeRoles('driver'), updateRideStatus);
