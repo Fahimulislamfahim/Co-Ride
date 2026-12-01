@@ -1233,6 +1233,7 @@ body::after {
 }
 
 .ride_map {
+    position: relative;
     width: 100%;
     height: 300px;
     overflow: hidden;
@@ -1243,6 +1244,36 @@ body::after {
 .ride_map .leaflet-container {
     height: 100%;
     width: 100%;
+}
+
+@keyframes routeFlow {
+    from {
+        stroke-dashoffset: 48;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.animated_route_flow {
+    animation: routeFlow 1.2s linear infinite;
+}
+
+.ride_map_badge {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    z-index: 500;
+    background: rgba(15, 23, 42, 0.88);
+    color: #ecfdf5;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    padding: 5px 11px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .ride_notice {
