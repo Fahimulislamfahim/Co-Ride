@@ -7,11 +7,12 @@ import mongoose from 'mongoose';
 import connectDB from '../config/db.js';
 import User from '../models/User.js';
 import Ride from '../models/Ride.js';
+import Booking from '../models/Booking.js';
+import { CAMPUS_HUBS } from '../../frontend/src/components/campusHubs.js';
 
 dotenv.config();
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const CAMPUS = { name: 'DIU Permanent Campus, Ashulia', lat: 23.8769, lng: 90.3198 };
 
 const todayDhaka = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date());
 const tomorrow = new Date(new Date(`${todayDhaka}T00:00:00+06:00`).getTime() + DAY_MS);
@@ -25,26 +26,31 @@ const DEMO_DRIVERS = [
   { key: 'nusrat', name: 'Nusrat Jahan',   studentId: 'DEMO-D04', email: 'demo.nusrat@diu.edu.bd', vehicle: { type: 'motorcycle', model: 'Honda CB Hornet', registrationPlate: 'DHAKA METRO-HA 31-4410' }, averageRating: 0,   tripCount: 0 },
 ];
 
-const place = (name, lat, lng) => ({ name, lat, lng });
-const SAVAR = place('Savar Bus Stand', 23.8583, 90.2667);
-const MIRPUR = place('Mirpur 10', 23.8069, 90.3687);
-const UTTARA = place('Uttara Sector 7', 23.8759, 90.3995);
-const DHANMONDI = place('Dhanmondi 27', 23.7561, 90.3742);
-const GABTOLI = place('Gabtoli Bus Terminal', 23.7788, 90.3446);
-const RADIO = place('Radio Colony, Savar', 23.8195, 90.2540);
+// Same names as the app's dropdowns, so searching by location finds the demo rides.
+const place = (name) => {
+  const hub = CAMPUS_HUBS.find((item) => item.name === name);
+  if (!hub) throw new Error(`Unknown location: ${name}`);
+  return { name, lat: hub.coords[0], lng: hub.coords[1] };
+};
+const CAMPUS = place('DIU Permanent Campus (Ashulia)');
+const KHAGAN = place('Khagan Bazar');
+const MIRPUR = place('Mirpur 10 Golchattar');
+const UTTARA = place('Uttara House Building');
+const DHANMONDI = place('Dhanmondi 27');
+const ASHULIA = place('Ashulia Bus Stand');
 
 // [driverKey, origin, destination, departure, totalSeats, availableSeats, farePerSeat]
 const RIDES = [
-  ['rafi',   SAVAR,     CAMPUS, at(0, 7, 30),  2, 2, 40],
+  ['rafi',   KHAGAN,    CAMPUS, at(0, 7, 30),  2, 2, 40],
   ['tania',  MIRPUR,    CAMPUS, at(0, 7, 45),  4, 3, 90],
   ['sabbir', UTTARA,    CAMPUS, at(0, 8, 15),  4, 1, 110],
-  ['nusrat', RADIO,     CAMPUS, at(0, 9, 0),   1, 1, 35],
+  ['nusrat', ASHULIA,   CAMPUS, at(0, 9, 0),   1, 1, 35],
   ['tania',  CAMPUS,    MIRPUR, at(0, 16, 30), 4, 4, 90],
-  ['rafi',   CAMPUS,    SAVAR,  at(0, 17, 15), 2, 1, 40],
+  ['rafi',   CAMPUS,    KHAGAN, at(0, 17, 15), 2, 1, 40],
   ['sabbir', CAMPUS,    UTTARA, at(0, 18, 0),  4, 3, 110],
   ['tania',  DHANMONDI, CAMPUS, at(1, 7, 0),   4, 4, 120],
-  ['rafi',   GABTOLI,   CAMPUS, at(1, 8, 0),   2, 2, 60],
-  ['nusrat', CAMPUS,    RADIO,  at(1, 21, 30), 1, 1, 35],
+  ['rafi',   MIRPUR,    CAMPUS, at(1, 8, 0),   2, 2, 60],
+  ['nusrat', CAMPUS,    ASHULIA, at(1, 21, 30), 1, 1, 35],
 ];
 
 const seed = async () => {
@@ -68,13 +74,15 @@ const seed = async () => {
         averageRating: d.averageRating,
         tripCount: d.tripCount,
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true }
     );
     driverIds[d.key] = doc._id;
   }
 
  
-  await Ride.deleteMany({ driver: { $in: Object.values(driverIds) } });
+  const oldRides = await Ride.find({ driver: { $in: Object.values(driverIds) } }).distinct('_id');
+  await Booking.deleteMany({ ride: { $in: oldRides } });
+  await Ride.deleteMany({ _id: { $in: oldRides } });
 
   const created = await Ride.insertMany(
     RIDES.map(([key, origin, destination, departureTime, totalSeats, availableSeats, farePerSeat]) => ({

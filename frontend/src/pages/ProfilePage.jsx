@@ -129,11 +129,12 @@ function ProfilePage({ onBack, onUpdated }) {
 
           <div className="edit_form_grid">
             <div className="form_field">
-              <label className="form_label">Full Name</label>
+              <label className="form_label" htmlFor="profile-name">Full Name</label>
               <div className="input_with_icon">
                 <User size={16} className="field_icon" />
                 <input 
                   type="text"
+                  id="profile-name"
                   name="name" 
                   value={form.name} 
                   onChange={handleChange} 
@@ -144,11 +145,12 @@ function ProfilePage({ onBack, onUpdated }) {
             </div>
 
             <div className="form_field">
-              <label className="form_label">Contact Phone</label>
+              <label className="form_label" htmlFor="profile-phone">Contact Phone</label>
               <div className="input_with_icon">
                 <Phone size={16} className="field_icon" />
                 <input 
                   type="text"
+                  id="profile-phone"
                   name="phone" 
                   value={form.phone} 
                   onChange={handleChange} 
@@ -159,11 +161,12 @@ function ProfilePage({ onBack, onUpdated }) {
             </div>
 
             <div className="form_field">
-              <label className="form_label">Emergency Contact Name</label>
+              <label className="form_label" htmlFor="profile-ecName">Emergency Contact Name</label>
               <div className="input_with_icon">
                 <HeartHandshake size={16} className="field_icon" />
                 <input 
                   type="text"
+                  id="profile-ecName"
                   name="ecName" 
                   value={form.ecName} 
                   onChange={handleChange} 
@@ -174,11 +177,12 @@ function ProfilePage({ onBack, onUpdated }) {
             </div>
 
             <div className="form_field">
-              <label className="form_label">Emergency Contact Phone</label>
+              <label className="form_label" htmlFor="profile-ecPhone">Emergency Contact Phone</label>
               <div className="input_with_icon">
                 <Phone size={16} className="field_icon" />
                 <input 
                   type="text"
+                  id="profile-ecPhone"
                   name="ecPhone" 
                   value={form.ecPhone} 
                   onChange={handleChange} 
@@ -209,7 +213,7 @@ function ProfilePage({ onBack, onUpdated }) {
           </button>
 
           {msg && (
-            <div className={`form_feedback ${isSuccess ? 'feedback_success' : 'feedback_error'}`}>
+            <div className={`form_feedback ${isSuccess ? 'feedback_success' : 'feedback_error'}`} role={isSuccess ? 'status' : 'alert'}>
               {isSuccess ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
               <span>{msg}</span>
             </div>

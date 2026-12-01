@@ -464,3 +464,39 @@
     align-items: flex-start;
   }
 }
+
+/* ---- bookings and reviews ---- */
+.booking_toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 1000;
+  width: min(92vw, 480px);
+  box-sizing: border-box;
+  box-shadow: var(--shadow-card);
+}
+.form_feedback.booking_toast { background-color: #0f172a; }
+.booking_top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--text-primary); }
+.booking_meta { margin: 8px 0 0; color: var(--text-muted); font-size: 13px; }
+.booking_group_title { margin: 8px 0 0; font-size: 14px; color: var(--text-primary); }
+.booking_actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.booking_actions button { width: auto; margin: 0; padding: 10px 22px; }
+.booking_pending { color: #fbbf24; }
+.booking_active { color: #22d3ee; }
+.booking_completed { color: #34d399; }
+.booking_rejected, .booking_cancelled { color: #f87171; }
+.review_form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.review_list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; text-align: left; font-size: 13px; color: var(--text-muted); }
+.review_list li + li { margin-top: 10px; }
+.review_list p { margin: 4px 0 0; overflow-wrap: anywhere; }
+.profile_actions { flex-wrap: wrap; }
+.profile_actions button { flex: 1 1 110px; }
+/* The actions stack on phones, where a flex basis would become the button height. */
+@media (max-width: 480px) {
+  .profile_actions button { flex: none; }
+}
+.driver_dashboard_shell .profile_card { max-height: calc(100vh - 48px); overflow-y: auto; }
+@media (max-width: 900px) {
+  .driver_dashboard_shell .profile_card { max-height: none; overflow-y: visible; }
+}

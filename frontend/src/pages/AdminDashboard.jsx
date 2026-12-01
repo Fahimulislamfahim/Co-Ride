@@ -100,7 +100,7 @@ const AdminDashboard = () => {
       const res = await API.put(`/admin/verify/${userId}`, { status: action });
       if (res.data.success) {
         setMessage(res.data.message);
-        setPendingUsers(pendingUsers.filter((u) => u._id !== userId));
+        setPendingUsers((current) => current.filter((u) => u._id !== userId));
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Action failed');

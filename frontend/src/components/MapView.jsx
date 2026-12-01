@@ -16,8 +16,12 @@ const DIU_CAMPUS_CENTER = [23.8767, 90.3202];
 const RouteBoundsUpdater = ({ startCoords, endCoords }) => {
   const map = useMap();
 
+  const [startLat, startLng] = startCoords ?? [];
+  const [endLat, endLng] = endCoords ?? [];
+
+  // Depend on the numbers: the coordinate arrays are new objects on every render.
   useEffect(() => {
-    const points = [startCoords, endCoords].filter((point) => point?.length === 2);
+    const points = [[startLat, startLng], [endLat, endLng]].filter(([lat, lng]) => lat !== undefined && lng !== undefined);
     if (points.length === 2) {
       map.fitBounds(L.latLngBounds(points), { padding: [50, 50], maxZoom: 15 });
     } else if (points.length === 1) {
@@ -25,7 +29,7 @@ const RouteBoundsUpdater = ({ startCoords, endCoords }) => {
     } else {
       map.setView(DIU_CAMPUS_CENTER, 14);
     }
-  }, [startCoords, endCoords, map]);
+  }, [startLat, startLng, endLat, endLng, map]);
 
   return null;
 };

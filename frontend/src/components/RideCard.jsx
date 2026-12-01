@@ -14,7 +14,7 @@ import { formatDeparture } from '../utils/rideFilters';
 
 const capitalize = (text = '') => text.charAt(0).toUpperCase() + text.slice(1);
 
-export default function RideCard({ ride, onRequestSeat, onSelect, isSelected }) {
+export default function RideCard({ ride, onRequestSeat, onSelect, isSelected, seats = 1, requesting = false }) {
   const [expanded, setExpanded] = useState(false);
   const { driver = {}, origin, destination } = ride;
   const vehicle = driver.vehicle || {};
@@ -130,9 +130,9 @@ export default function RideCard({ ride, onRequestSeat, onSelect, isSelected }) 
               e.stopPropagation();
               onRequestSeat(ride);
             }}
-            disabled={seatsLeft === 0}
+            disabled={requesting || seatsLeft < seats}
           >
-            Request Seat
+            {requesting ? 'Requesting...' : seats > 1 ? `Request ${seats} Seats` : 'Request Seat'}
           </button>
         )}
       </div>

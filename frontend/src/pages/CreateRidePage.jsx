@@ -3,6 +3,7 @@ import API from '../services/api';
 import MapView from '../components/MapView';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { CAMPUS_HUBS } from '../components/campusHubs';
+import { todayInDhaka } from '../utils/rideFilters';
 
 const initialForm = {
   origin: '',
@@ -112,7 +113,7 @@ const CreateRidePage = ({ onRideCreated }) => {
           </div>
           <div className="form_field">
             <label className="form_label" htmlFor="departureDate">Departure date</label>
-            <input id="departureDate" className="form_input" type="date" name="departureDate" value={formData.departureDate} onChange={handleChange} required />
+            <input id="departureDate" className="form_input" type="date" name="departureDate" min={todayInDhaka()} value={formData.departureDate} onChange={handleChange} required />
           </div>
           <div className="form_field">
             <label className="form_label" htmlFor="departureTime">Departure time</label>
