@@ -110,7 +110,7 @@ const RegisterPage = ({ onSwitchToLogin, initialRole = 'passenger', onBackToHome
         </header>
 
         {error && (
-          <div className="auth_message error_message">
+          <div className="auth_message error_message" role="alert">
             <AlertCircle size={18} className="message_icon" />
             <span>{error}</span>
           </div>
@@ -118,13 +118,14 @@ const RegisterPage = ({ onSwitchToLogin, initialRole = 'passenger', onBackToHome
 
         <form onSubmit={handleSubmit} className="auth_form register_form">
           <div className="form_field">
-            <label className="form_label">
+            <label className="form_label" htmlFor="register-name">
               Full Name
             </label>
             <div className="input_with_icon">
               <User className="field_icon" size={17} />
               <input
                 type="text"
+                id="register-name"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
@@ -137,13 +138,14 @@ const RegisterPage = ({ onSwitchToLogin, initialRole = 'passenger', onBackToHome
 
           <div className="register_fields">
             <div className="form_field">
-              <label className="form_label">
+              <label className="form_label" htmlFor="register-studentId">
                 Student ID
               </label>
               <div className="input_with_icon">
                 <Hash className="field_icon" size={17} />
                 <input
                   type="text"
+                  id="register-studentId"
                   name="studentId"
                   value={formData.studentId}
                   onChange={handleChange}
@@ -155,13 +157,14 @@ const RegisterPage = ({ onSwitchToLogin, initialRole = 'passenger', onBackToHome
             </div>
 
             <div className="form_field">
-              <label className="form_label">
+              <label className="form_label" htmlFor="register-phone">
                 Phone Number
               </label>
               <div className="input_with_icon">
                 <Phone className="field_icon" size={17} />
                 <input
                   type="text"
+                  id="register-phone"
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
@@ -173,13 +176,14 @@ const RegisterPage = ({ onSwitchToLogin, initialRole = 'passenger', onBackToHome
           </div>
 
           <div className="form_field">
-            <label className="form_label">
+            <label className="form_label" htmlFor="register-email">
               DIU Institutional Email
             </label>
             <div className="input_with_icon">
               <Mail className="field_icon" size={17} />
               <input
                 type="email"
+                id="register-email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
@@ -191,12 +195,13 @@ const RegisterPage = ({ onSwitchToLogin, initialRole = 'passenger', onBackToHome
           </div>
 
           <div className="form_field">
-            <label className="form_label">
+            <label className="form_label" htmlFor="register-role">
               Commute Role
             </label>
             <div className="input_with_icon">
               <ShieldCheck className="field_icon" size={17} />
               <select
+                id="register-role"
                 name="role"
                 value={formData.role}
                 onChange={handleChange}
@@ -300,13 +305,14 @@ const RegisterPage = ({ onSwitchToLogin, initialRole = 'passenger', onBackToHome
           )}
 
           <div className="form_field">
-            <label className="form_label">
+            <label className="form_label" htmlFor="register-password">
               Password
             </label>
             <div className="input_with_icon">
               <Lock className="field_icon" size={17} />
               <input
                 type="password"
+                id="register-password"
                 name="password"
                 value={formData.password}
                 onChange={handleChange}

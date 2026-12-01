@@ -9,6 +9,8 @@ import API from './services/api';
 import ProfilePage from './pages/ProfilePage';
 import FindRidesPage from './pages/FindRidesPage';
 import VerificationBadge from './components/VerificationBadge';
+import Bookings from './components/Bookings';
+import UserReviews from './components/UserReviews';
 import { 
   Car, 
   ShieldAlert, 
@@ -19,6 +21,8 @@ import {
   UserCheck, 
   Sparkles,
   FileText,
+  ArrowLeft,
+  ClipboardList,
   Search
 } from 'lucide-react';
 
@@ -34,6 +38,8 @@ function App() {
   const [rideRefreshKey, setRideRefreshKey] = useState(0);
   const [showProfile, setShowProfile] = useState(false);
   const [showFindRides, setShowFindRides] = useState(false);
+  const [showBookings, setShowBookings] = useState(false);
+  const [bookingRefreshKey, setBookingRefreshKey] = useState(0);
 
   useEffect(() => {
     if (currentUser?.role !== 'driver') return undefined;
@@ -59,6 +65,7 @@ function App() {
     localStorage.removeItem('user');
     setCurrentUser(null);
     setShowFindRides(false);
+    setShowBookings(false);
     setView('landing');
   };
 
@@ -100,7 +107,28 @@ function App() {
     }
 
     if (showFindRides) {
-      return <FindRidesPage onBack={() => setShowFindRides(false)} />;
+      return (
+        <FindRidesPage
+          onBack={() => setShowFindRides(false)}
+          canBook={currentUser.role === 'passenger'}
+        />
+      );
+    }
+
+    if (showBookings) {
+      return (
+        <main className="rides_page">
+          <section className="rides_shell">
+            <header className="rides_header">
+              <button type="button" onClick={() => setShowBookings(false)} className="back_button">
+                <ArrowLeft size={18} />
+                <span>Back to Dashboard</span>
+              </button>
+            </header>
+            <Bookings mode="passenger" />
+          </section>
+        </main>
+      );
     }
 
     if (showProfile) {
@@ -196,6 +224,8 @@ function App() {
             </div>
           )}
 
+          <UserReviews userId={currentUser.id} />
+
           <div className="profile_actions">
             <button
               type="button"
@@ -205,6 +235,12 @@ function App() {
               <Search size={16} />
               <span>Find a Ride</span>
             </button>
+            {currentUser.role === 'passenger' && (
+              <button type="button" onClick={() => setShowBookings(true)} className="action_btn edit_btn">
+                <ClipboardList size={16} />
+                <span>My Bookings</span>
+              </button>
+            )}
             <button 
               type="button" 
               onClick={() => setShowProfile(true)}
@@ -231,7 +267,15 @@ function App() {
               <p>Publish a route, then keep passengers updated from one place.</p>
             </div>
             <CreateRidePage onRideCreated={() => setRideRefreshKey((key) => key + 1)} />
-            <MyPublishedRides refreshKey={rideRefreshKey} />
+            <Bookings
+              mode="driver"
+              refreshKey={bookingRefreshKey}
+              onChange={() => setRideRefreshKey((key) => key + 1)}
+            />
+            <MyPublishedRides
+              refreshKey={rideRefreshKey}
+              onStatusChange={() => setBookingRefreshKey((key) => key + 1)}
+            />
           </div>
         )}
         </div>

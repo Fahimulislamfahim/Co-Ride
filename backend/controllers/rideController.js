@@ -38,7 +38,7 @@ export const createRide = async (req, res) => {
       splitFare,
       originCoordinates,
       destinationCoordinates,
-    } = req.body;
+    } = req.body ?? {};
 
     if (
       typeof origin !== 'string'
@@ -61,9 +61,18 @@ export const createRide = async (req, res) => {
       return res.status(400).json({ message: 'Please enter a valid departure time' });
     }
 
-    const departureDateTime = new Date(`${departureDate}T${departureTime}`);
-    if (Number.isNaN(departureDateTime.getTime())) {
+    // Rides are entered in Dhaka time, whatever time zone the server runs in.
+    const departureDateTime = new Date(`${departureDate}T${departureTime}:00+06:00`);
+    const calendarDay = new Date(`${departureDate}T00:00:00Z`);
+    if (
+      Number.isNaN(departureDateTime.getTime())
+      || Number.isNaN(calendarDay.getTime())
+      || calendarDay.toISOString().slice(0, 10) !== departureDate
+    ) {
       return res.status(400).json({ message: 'Please enter a valid departure date' });
+    }
+    if (departureDateTime <= new Date()) {
+      return res.status(400).json({ message: 'Departure must be in the future' });
     }
 
     const seats = Number(availableSeats);
@@ -149,7 +158,7 @@ export const getMyPublishedRides = async (req, res) => {
 
 export const updateRideStatus = async (req, res) => {
   const { rideId } = req.params;
-  const { status } = req.body;
+  const { status } = req.body ?? {};
 
   if (!mongoose.Types.ObjectId.isValid(rideId)) {
     return res.status(400).json({ message: 'Invalid ride ID' });
@@ -172,13 +181,20 @@ export const updateRideStatus = async (req, res) => {
       });
     }
 
-    ride.status = status;
-    await ride.save();
+    // Apply only if nobody changed the status since it was read.
+    const updated = await Ride.findOneAndUpdate(
+      { _id: ride._id, status: ride.status },
+      { status },
+      { returnDocument: 'after' }
+    );
+    if (!updated) {
+      return res.status(409).json({ message: 'The ride status just changed. Refresh and try again.' });
+    }
 
     return res.status(200).json({
       success: true,
       message: 'Ride status updated successfully',
-      ride,
+      ride: updated,
     });
   } catch (error) {
     if (error.name === 'ValidationError') {
@@ -207,13 +223,19 @@ export const cancelRide = async (req, res) => {
       });
     }
 
-    ride.status = 'cancelled';
-    await ride.save();
+    const cancelled = await Ride.findOneAndUpdate(
+      { _id: ride._id, status: ride.status },
+      { status: 'cancelled' },
+      { returnDocument: 'after' }
+    );
+    if (!cancelled) {
+      return res.status(409).json({ message: 'The ride status just changed. Refresh and try again.' });
+    }
 
     return res.status(200).json({
       success: true,
       message: 'Ride cancelled successfully',
-      ride,
+      ride: cancelled,
     });
   } catch (error) {
     return res.status(500).json({ message: 'Could not cancel ride' });

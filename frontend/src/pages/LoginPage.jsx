@@ -60,7 +60,7 @@ const LoginPage = ({ onSwitchToRegister, onBackToHome }) => {
         </header>
 
         {error && (
-          <div className="auth_message error_message">
+          <div className="auth_message error_message" role="alert">
             <AlertCircle size={18} className="message_icon" />
             <span>{error}</span>
           </div>
@@ -68,13 +68,14 @@ const LoginPage = ({ onSwitchToRegister, onBackToHome }) => {
 
         <form onSubmit={handleSubmit} className="auth_form login_form">
           <div className="form_field">
-            <label className="form_label">
+            <label className="form_label" htmlFor="login-email">
               DIU Institutional Email
             </label>
             <div className="input_with_icon">
               <Mail className="field_icon" size={17} />
               <input
                 type="email"
+                id="login-email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
@@ -86,13 +87,14 @@ const LoginPage = ({ onSwitchToRegister, onBackToHome }) => {
           </div>
 
           <div className="form_field">
-            <label className="form_label">
+            <label className="form_label" htmlFor="login-password">
               Password
             </label>
             <div className="input_with_icon">
               <Lock className="field_icon" size={17} />
               <input
                 type="password"
+                id="login-password"
                 name="password"
                 value={formData.password}
                 onChange={handleChange}

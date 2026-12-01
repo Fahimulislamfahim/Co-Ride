@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import mongoose from 'mongoose';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -25,7 +26,11 @@ export const getPendingVerifications = async (req, res) => {
 export const updateVerificationStatus = async (req, res) => {
   try {
     const { userId } = req.params;
-    const { status } = req.body; 
+    const { status } = req.body ?? {};
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ message: 'Invalid user ID' });
+    }
 
     const user = await User.findById(userId);
     if (!user) {
@@ -59,6 +64,10 @@ export const updateVerificationStatus = async (req, res) => {
 };
 
 export const getLicenseDocument = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.userId)) {
+    return res.status(400).json({ message: 'Invalid user ID' });
+  }
+
   try {
     const user = await User.findById(req.params.userId).select('licenseDocument');
     if (!user?.licenseDocument) {

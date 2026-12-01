@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Calendar,
+  CheckCircle2,
   Loader2,
   MapPin,
   Navigation,
@@ -14,6 +15,7 @@ import API from '../services/api';
 import RideCard from '../components/RideCard';
 import MapView from '../components/MapView';
 import ErrorBoundary from '../components/ErrorBoundary';
+import { CAMPUS_HUBS } from '../components/campusHubs';
 import {
   SORT_OPTIONS,
   TIME_WINDOWS,
@@ -22,7 +24,7 @@ import {
 } from '../utils/rideFilters';
 import '../styles/rides.css';
 
-function FindRidesPage({ onBack }) {
+function FindRidesPage({ onBack, canBook }) {
   const today = todayInDhaka();
   const [form, setForm] = useState({ origin: '', destination: '', date: today, seats: 1 });
   const [rides, setRides] = useState([]);
@@ -32,6 +34,8 @@ function FindRidesPage({ onBack }) {
   const [error, setError] = useState('');
   const [hasSearched, setHasSearched] = useState(false);
   const controllerRef = useRef(null);
+  const [bookingFeedback, setBookingFeedback] = useState(null);
+  const [requestingId, setRequestingId] = useState('');
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
@@ -46,6 +50,7 @@ function FindRidesPage({ onBack }) {
 
     setLoading(true);
     setError('');
+    setBookingFeedback(null);
     try {
       const params = { seats: form.seats };
       if (form.origin.trim()) params.origin = form.origin.trim();
@@ -65,6 +70,22 @@ function FindRidesPage({ onBack }) {
       setError(err.response?.data?.message || 'Could not search rides. Please try again.');
     } finally {
       if (controllerRef.current === controller) setLoading(false);
+    }
+  };
+
+  const handleRequestSeat = async (ride) => {
+    setBookingFeedback(null);
+    setRequestingId(ride._id);
+    try {
+      const res = await API.post('/bookings', { rideId: ride._id, seats: Number(form.seats) });
+      setRides((current) => current.map((r) => (
+        r._id === ride._id ? { ...r, availableSeats: res.data.availableSeats } : r
+      )));
+      setBookingFeedback({ type: 'success', text: res.data.message });
+    } catch (err) {
+      setBookingFeedback({ type: 'error', text: err.response?.data?.message || 'Could not request this seat' });
+    } finally {
+      setRequestingId('');
     }
   };
 
@@ -90,7 +111,7 @@ function FindRidesPage({ onBack }) {
           </button>
           <h1 className="rides_title">Find a Ride</h1>
           <p className="rides_subtitle">
-            Search verified DIU drivers heading your way. Leave a location empty to see all rides.
+            Search verified DIU drivers heading your way. Keep &quot;Any&quot; selected to see all rides.
           </p>
         </header>
 
@@ -99,16 +120,20 @@ function FindRidesPage({ onBack }) {
             <label className="form_label" htmlFor="ride-origin">Pickup</label>
             <div className="input_with_icon">
               <MapPin size={16} className="field_icon" />
-              <input
+              <select
                 id="ride-origin"
-                type="text"
                 name="origin"
                 value={form.origin}
                 onChange={handleChange}
-                placeholder="e.g. Savar, Mirpur 10"
-                maxLength={100}
-                className="form_input"
-              />
+                className="form_input form_select"
+              >
+                <option value="">Any pickup location</option>
+                {CAMPUS_HUBS.map((hub) => (
+                  <option key={hub.name} value={hub.name}>
+                    {hub.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -116,16 +141,20 @@ function FindRidesPage({ onBack }) {
             <label className="form_label" htmlFor="ride-destination">Destination</label>
             <div className="input_with_icon">
               <Navigation size={16} className="field_icon" />
-              <input
+              <select
                 id="ride-destination"
-                type="text"
                 name="destination"
                 value={form.destination}
                 onChange={handleChange}
-                placeholder="e.g. DIU Permanent Campus"
-                maxLength={100}
-                className="form_input"
-              />
+                className="form_input form_select"
+              >
+                <option value="">Any destination</option>
+                {CAMPUS_HUBS.map((hub) => (
+                  <option key={hub.name} value={hub.name}>
+                    {hub.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -154,7 +183,7 @@ function FindRidesPage({ onBack }) {
                 name="seats"
                 value={form.seats}
                 onChange={handleChange}
-                className="form_input"
+                className="form_input form_select"
               >
                 {[1, 2, 3, 4].map((n) => (
                   <option key={n} value={n}>
@@ -184,6 +213,16 @@ function FindRidesPage({ onBack }) {
           <div className="form_feedback feedback_error" role="alert">
             <AlertCircle size={16} />
             <span>{error}</span>
+          </div>
+        )}
+
+        {bookingFeedback && (
+          <div
+            className={`form_feedback feedback_${bookingFeedback.type} booking_toast`}
+            role={bookingFeedback.type === 'error' ? 'alert' : 'status'}
+          >
+            {bookingFeedback.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+            <span>{bookingFeedback.text}</span>
           </div>
         )}
 
@@ -268,6 +307,9 @@ function FindRidesPage({ onBack }) {
               ride={ride}
               isSelected={selectedRide?._id === ride._id}
               onSelect={(r) => setSelectedRide(r)}
+              onRequestSeat={canBook ? handleRequestSeat : undefined}
+              seats={Number(form.seats)}
+              requesting={requestingId === ride._id}
             />
           ))}
 

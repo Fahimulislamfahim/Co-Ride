@@ -40,7 +40,7 @@ const formatFare = (fare) => {
   return Number.isFinite(amount) ? amount.toFixed(2) : 'Not available';
 };
 
-const MyPublishedRides = ({ refreshKey = 0 }) => {
+const MyPublishedRides = ({ refreshKey = 0, onStatusChange }) => {
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -85,6 +85,7 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
         ride._id === rideId ? { ...ride, status: response.data.ride.status } : ride
       )));
       setSuccessMessage(response.data.message);
+      onStatusChange?.();
     } catch (requestError) {
       setUpdateError(requestError.response?.data?.message || 'Could not update ride status');
     } finally {
@@ -105,6 +106,7 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
         ride._id === rideId ? { ...ride, status: response.data.ride.status } : ride
       )));
       setSuccessMessage('Ride cancelled successfully');
+      onStatusChange?.();
     } catch (requestError) {
       setUpdateError(requestError.response?.data?.message || 'Could not cancel ride');
     } finally {
@@ -154,11 +156,11 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
                 </div>
 
                 <dl className="published_ride_details">
-                  <div><dt>Departure date</dt><dd>{formatDate(ride.departureDate)}</dd></div>
+                  <div><dt>Departure date</dt><dd>{formatDate(ride.departureDate ?? ride.departureTime)}</dd></div>
                   <div><dt>Departure time</dt><dd>{formatTime(ride.departureTime)}</dd></div>
                   <div><dt>Available seats</dt><dd>{ride.availableSeats}</dd></div>
                   <div><dt>Total seats</dt><dd>{ride.totalSeats ?? ride.availableSeats}</dd></div>
-                  <div><dt>Split fare</dt><dd>{formatFare(ride.splitFare)}</dd></div>
+                  <div><dt>Split fare</dt><dd>{formatFare(ride.splitFare ?? ride.farePerSeat)}</dd></div>
                 </dl>
                 <div className="ride_status_controls">
                   <label className="ride_status_control_label" htmlFor={`ride-status-${ride._id}`}>
