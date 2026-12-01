@@ -8,6 +8,7 @@ import MyPublishedRides from './pages/MyPublishedRides';
 import API from './services/api';
 import ProfilePage from './pages/ProfilePage';
 import VerificationBadge from './components/VerificationBadge';
+import PassengerBookings from './pages/PassengerBookings';
 import { 
   Car, 
   ShieldAlert, 
@@ -212,6 +213,7 @@ function App() {
             <MyPublishedRides refreshKey={rideRefreshKey} />
           </>
         )}
+        {currentUser.role === 'passenger' && <PassengerBookings />}
       </main>
     );
   }

@@ -2123,6 +2123,319 @@ body::after {
   .approval-card__button {
     flex: 1;
   }
+}
+
+.ride_booking_section {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #1e293b;
+}
+
+.ride_booking_section h3,
+.passenger_my_bookings_header h3 {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 16px;
+}
+
+.ride_booking_message,
+.ride_start_hint {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.ride_start_hint {
+  margin-top: 10px;
+}
+
+.ride_booking_item,
+.passenger_ride_item,
+.passenger_booking_item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background-color: rgba(15, 23, 42, 0.7);
+}
+
+.ride_booking_identity,
+.passenger_ride_item > div,
+.passenger_booking_item > div:first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ride_booking_identity strong,
+.passenger_ride_item strong,
+.passenger_booking_item strong {
+  color: #f1f5f9;
+}
+
+.ride_booking_identity span,
+.passenger_ride_item p,
+.passenger_booking_item p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ride_booking_status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #cbd5e1;
+  background-color: #1e293b;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.ride_booking_status--pending {
+  color: #fbbf24;
+  background-color: rgba(251, 191, 36, 0.12);
+}
+
+.ride_booking_status--accepted {
+  color: #34d399;
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.ride_booking_status--rejected {
+  color: #fb7185;
+  background-color: rgba(244, 63, 94, 0.12);
+}
+
+.ride_booking_actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ride_booking_accept,
+.ride_booking_reject,
+.ride_booking_verify,
+.passenger_my_bookings_header button {
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ride_booking_accept {
+  color: #020617;
+  background-color: #34d399;
+}
+
+.ride_booking_reject {
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fb7185;
+  background-color: rgba(244, 63, 94, 0.1);
+}
+
+.ride_booking_verify {
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  background-color: rgba(16, 185, 129, 0.1);
+}
+
+.ride_booking_accept:disabled,
+.ride_booking_reject:disabled,
+.ride_booking_verify:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.passenger_verified {
+  color: #34d399;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.otp_modal_backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(2, 6, 23, 0.78);
+}
+
+.otp_modal {
+  width: min(100%, 440px);
+  box-sizing: border-box;
+  padding: 24px;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  background-color: #0f172a;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+}
+
+.otp_modal_header,
+.otp_modal_actions,
+.passenger_my_bookings_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.otp_modal_header {
+  margin-bottom: 20px;
+}
+
+.otp_modal_header h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.otp_modal_header p {
+  margin: 6px 0 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.otp_modal_close {
+  padding: 2px 8px;
+  border: 0;
+  color: #94a3b8;
+  background: transparent;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.otp_modal_close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.otp_modal_form {
+  display: grid;
+  gap: 12px;
+}
+
+.otp_modal_input {
+  text-align: center;
+  font-size: 24px;
+  letter-spacing: 0.5em;
+}
+
+.otp_modal_actions {
+  margin-top: 8px;
+}
+
+.otp_modal_actions .auth_submit {
+  margin: 0;
+}
+
+.otp_modal_cancel,
+.passenger_my_bookings_header button {
+  padding: 10px 14px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  color: #cbd5e1;
+  background-color: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.otp_modal_cancel:disabled,
+.passenger_my_bookings_header button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.otp_modal_message {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.otp_modal_error {
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: #fb7185;
+  background-color: rgba(244, 63, 94, 0.1);
+}
+
+.otp_modal_success {
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  color: #34d399;
+  background-color: rgba(16, 185, 129, 0.1);
+}
+
+.passenger_bookings_card {
+  width: min(100%, 900px);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 32px;
+  border: 1px solid #1e293b;
+  border-radius: 16px;
+  background-color: #0f172a;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.passenger_ride_list,
+.passenger_booking_list {
+  display: grid;
+  gap: 12px;
+}
+
+.passenger_my_bookings_header {
+  margin: 24px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid #1e293b;
+}
+
+.passenger_otp {
+  display: grid;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 10px;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.08);
+  text-align: center;
+}
+
+.passenger_otp strong {
+  color: #34d399;
+  font-size: 22px;
+  letter-spacing: 0.2em;
+}
+
+.passenger_otp small {
+  max-width: 260px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+@media (max-width: 640px) {
+  .passenger_bookings_card {
+    padding: 24px;
+  }
+
+  .ride_booking_item,
+  .passenger_ride_item,
+  .passenger_booking_item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .otp_modal {
+    padding: 20px;
+  }
 
   .profile_metrics_grid {
     grid-template-columns: 1fr;
@@ -4320,5 +4633,458 @@ body::after {
   .banner_btn_secondary {
     width: 100%;
     text-align: center;
+  }
+}
+
+/* Responsive layouts for the active dashboard, auth, and ride screens. */
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.profile_page {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 24px;
+  padding: 36px clamp(16px, 2.5vw, 36px);
+}
+
+.profile_page > *,
+.admin-dashboard,
+.admin-dashboard__container,
+.published_ride_item,
+.ride_booking_section,
+.passenger_bookings_card {
+  min-width: 0;
+}
+
+.profile_page > .profile_card {
+  width: min(100%, 540px);
+}
+
+.profile_page > .profile_card.profile_edit_card {
+  width: min(100%, 620px);
+}
+
+.profile_page > .ride_publish_card {
+  width: min(100%, 720px);
+}
+
+.profile_page > .published_rides_card,
+.profile_page > .passenger_bookings_card {
+  width: min(100%, 900px);
+}
+
+.ride_map,
+.ride_map .leaflet-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ride_form_grid,
+.published_ride_details,
+.edit_form_grid,
+.profile_metrics_grid {
+  min-width: 0;
+}
+
+.published_ride_route > *,
+.published_ride_details > *,
+.driver_profile_details > *,
+.edit_form_grid > *,
+.ride_form_grid > * {
+  min-width: 0;
+}
+
+.detail_row dd,
+.profile_email,
+.approval-card__name,
+.admin-dashboard__subtitle,
+.ride_booking_identity,
+.passenger_ride_item,
+.passenger_booking_item {
+  overflow-wrap: anywhere;
+}
+
+.admin_session_badge {
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .published_ride_details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .profile_metrics_grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-dashboard {
+    padding: 32px 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  .profile_page {
+    gap: 20px;
+    padding: 24px 16px;
+  }
+
+  .admin_bar {
+    padding: 12px 16px;
+  }
+
+  .admin_toolbar_right,
+  .admin_session_badge {
+    min-width: 0;
+  }
+
+  .admin-dashboard {
+    padding: 28px 16px;
+  }
+
+  .admin-dashboard__header {
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .admin-dashboard__title {
+    font-size: clamp(24px, 5vw, 32px);
+  }
+
+  .approval-card {
+    padding: 20px;
+  }
+
+  .approval-card__details {
+    min-width: 0;
+  }
+
+  .approval-card__contact {
+    align-items: flex-start;
+  }
+
+  .approval-card__actions {
+    width: 100%;
+  }
+
+  .approval-card__button {
+    min-height: 44px;
+  }
+
+  .published_ride_route {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .published_ride_route .route_arrow {
+    display: none;
+  }
+
+  .published_ride_route .ride_status_badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .published_ride_details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .ride_status_controls {
+    flex-wrap: wrap;
+  }
+
+  .ride_status_controls > * {
+    min-width: 0;
+  }
+
+  .ride_status_select {
+    min-width: 0;
+  }
+
+  .ride_booking_actions {
+    flex-wrap: wrap;
+  }
+
+  .ride_booking_actions > button {
+    flex: 1 1 120px;
+    min-height: 44px;
+  }
+
+  .ride_booking_verify,
+  .ride_booking_accept,
+  .ride_booking_reject {
+    min-height: 44px;
+  }
+
+  .passenger_ride_item > button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ride_form_grid,
+  .edit_form_grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ride_status_controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .ride_status_select,
+  .cancel_ride_button {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .ride_booking_item,
+  .passenger_ride_item,
+  .passenger_booking_item {
+    align-items: stretch;
+  }
+
+  .ride_booking_actions > button {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth_page {
+    padding: 20px 12px;
+  }
+
+  .auth_card {
+    width: 100%;
+    padding: 24px 20px;
+    border-radius: var(--radius-lg);
+  }
+
+  .auth_brand {
+    font-size: 28px;
+  }
+
+  .profile_page {
+    gap: 16px;
+    padding: 20px 12px;
+  }
+
+  .profile_card,
+  .ride_publish_card,
+  .published_rides_card,
+  .passenger_bookings_card {
+    padding: 22px 18px;
+    border-radius: var(--radius-lg);
+  }
+
+  .profile_name {
+    font-size: 24px;
+  }
+
+  .profile_email {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .driver_profile_details,
+  .profile_metrics_grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile_actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .profile_actions > button {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+
+  .published_rides_header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .published_rides_header h2,
+  .ride_publish_header h2 {
+    font-size: 21px;
+  }
+
+  .published_ride_item {
+    padding: 16px;
+  }
+
+  .published_ride_route {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .published_ride_details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+  }
+
+  .published_ride_details dd {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+
+  .ride_status_control_label {
+    line-height: 1.4;
+  }
+
+  .ride_booking_item,
+  .passenger_ride_item,
+  .passenger_booking_item {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .passenger_my_bookings_header {
+    align-items: flex-start;
+  }
+
+  .passenger_otp {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .admin_bar {
+    padding: 12px;
+  }
+
+  .admin_brand_title {
+    font-size: 17px;
+  }
+
+  .admin_toolbar_right {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .admin_session_badge {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-dashboard {
+    padding: 24px 12px;
+  }
+
+  .admin-dashboard__empty-state {
+    padding: 40px 18px;
+  }
+
+  .approval-card {
+    padding: 16px;
+  }
+
+  .approval-card__identity {
+    align-items: flex-start;
+  }
+
+  .approval-card__name {
+    font-size: 18px;
+  }
+
+  .approval-card__contact {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .approval-card__actions {
+    gap: 8px;
+  }
+
+  .approval-card__button {
+    min-width: 0;
+    padding: 8px;
+  }
+
+  .ride_map {
+    height: 240px !important;
+  }
+
+  .otp_modal_backdrop {
+    align-items: center;
+    padding: 12px;
+    overflow-y: auto;
+  }
+
+  .otp_modal {
+    width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 20px 16px;
+  }
+
+  .otp_modal_header h2 {
+    font-size: 18px;
+  }
+
+  .otp_modal_actions > * {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .form_input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .auth_submit,
+  .logout_button,
+  .back_button,
+  .otp_modal_cancel {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .profile_page {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .profile_card,
+  .ride_publish_card,
+  .published_rides_card,
+  .passenger_bookings_card {
+    padding: 18px 14px;
+  }
+
+  .published_ride_details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ride_booking_actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .approval-card__actions {
+    flex-direction: column;
+  }
+
+  .approval-card__button {
+    width: 100%;
+  }
+
+  .otp_modal_actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
   }
 }

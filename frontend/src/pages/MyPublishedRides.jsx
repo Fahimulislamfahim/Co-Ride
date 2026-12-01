@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import API from '../services/api';
+import OtpModal from '../components/OtpModal';
 
 const statusLabels = {
   scheduled: 'Scheduled',
@@ -23,6 +24,11 @@ const formatDate = (date) => {
     : parsedDate.toLocaleDateString();
 };
 
+const getRideBookings = async (rideId) => {
+  const response = await API.get(`/bookings/ride/${rideId}`);
+  return response.data.bookings || [];
+};
+
 const MyPublishedRides = ({ refreshKey = 0 }) => {
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,16 +37,43 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
   const [updateError, setUpdateError] = useState('');
   const [cancelingRideId, setCancelingRideId] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [bookingsByRide, setBookingsByRide] = useState({});
+  const [bookingErrors, setBookingErrors] = useState({});
+  const [loadingBookingRides, setLoadingBookingRides] = useState([]);
+  const [bookingActionId, setBookingActionId] = useState('');
+  const [otpBooking, setOtpBooking] = useState(null);
 
   useEffect(() => {
     let isActive = true;
     const fetchRides = async () => {
       setLoading(true);
       setError('');
+      setBookingsByRide({});
+      setBookingErrors({});
 
       try {
         const response = await API.get('/rides/my');
-        if (isActive) setRides(response.data.rides || []);
+        const publishedRides = response.data.rides || [];
+        if (isActive) {
+          setRides(publishedRides);
+          setLoadingBookingRides(publishedRides.map((ride) => ride._id));
+        }
+
+        const results = await Promise.all(publishedRides.map(async (ride) => {
+          try {
+            return { rideId: ride._id, bookings: await getRideBookings(ride._id) };
+          } catch (requestError) {
+            return {
+              rideId: ride._id,
+              error: requestError.response?.data?.message || 'Could not load booking requests',
+            };
+          }
+        }));
+        if (isActive) {
+          setBookingsByRide(Object.fromEntries(results.map((result) => [result.rideId, result.bookings || []])));
+          setBookingErrors(Object.fromEntries(results.filter((result) => result.error).map((result) => [result.rideId, result.error])));
+          setLoadingBookingRides([]);
+        }
       } catch (requestError) {
         if (isActive) {
           setError(requestError.response?.data?.message || 'Could not load published rides');
@@ -56,6 +89,44 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
       isActive = false;
     };
   }, [refreshKey]);
+
+  const refreshRideBookings = async (rideId) => {
+    setLoadingBookingRides((current) => [...new Set([...current, rideId])]);
+    setBookingErrors((current) => ({ ...current, [rideId]: '' }));
+    try {
+      const bookings = await getRideBookings(rideId);
+      setBookingsByRide((current) => ({ ...current, [rideId]: bookings }));
+    } catch (requestError) {
+      setBookingErrors((current) => ({
+        ...current,
+        [rideId]: requestError.response?.data?.message || 'Could not refresh booking requests',
+      }));
+    } finally {
+      setLoadingBookingRides((current) => current.filter((id) => id !== rideId));
+    }
+  };
+
+  const handleBookingResponse = async (booking, status) => {
+    setBookingActionId(booking._id);
+    setUpdateError('');
+    setSuccessMessage('');
+    try {
+      const response = await API.patch(`/bookings/${booking._id}/respond`, { status });
+      setSuccessMessage(response.data.message);
+      if (status === 'accepted') {
+        setRides((currentRides) => currentRides.map((ride) => (
+          ride._id === booking.ride
+            ? { ...ride, availableSeats: Math.max(0, ride.availableSeats - 1) }
+            : ride
+        )));
+      }
+      await refreshRideBookings(booking.ride);
+    } catch (requestError) {
+      setUpdateError(requestError.response?.data?.message || 'Could not update booking');
+    } finally {
+      setBookingActionId('');
+    }
+  };
 
   const handleStatusChange = async (rideId, status) => {
     setUpdatingRideId(rideId);
@@ -95,6 +166,18 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
     }
   };
 
+  const handleOtpVerified = (verifiedBooking) => {
+    if (!verifiedBooking) return;
+    setBookingsByRide((current) => ({
+      ...current,
+      [verifiedBooking.ride]: (current[verifiedBooking.ride] || []).map((booking) => (
+        booking._id === verifiedBooking._id
+          ? { ...booking, otpVerifiedAt: verifiedBooking.otpVerifiedAt }
+          : booking
+      )),
+    }));
+  };
+
   return (
     <section className="published_rides_card">
       <header className="published_rides_header">
@@ -120,6 +203,10 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
             const status = statusLabels[currentStatus] || 'Scheduled';
             const statusClass = currentStatus;
             const availableTransitions = statusTransitions[currentStatus] || ['scheduled'];
+            const rideBookings = bookingsByRide[ride._id] || [];
+            const acceptedBookings = rideBookings.filter((booking) => booking.status === 'accepted');
+            const canStartRide = acceptedBookings.length > 0
+              && acceptedBookings.every((booking) => Boolean(booking.otpVerifiedAt));
 
             return (
               <article className="published_ride_item" key={ride._id}>
@@ -155,7 +242,7 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
                     disabled={updatingRideId === ride._id || availableTransitions.length === 1}
                   >
                     {availableTransitions.map((nextStatus) => (
-                      <option key={nextStatus} value={nextStatus}>
+                      <option key={nextStatus} value={nextStatus} disabled={nextStatus === 'en_route' && !canStartRide}>
                         {statusLabels[nextStatus]}
                       </option>
                     ))}
@@ -172,10 +259,76 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
                     </button>
                   )}
                 </div>
+                {currentStatus === 'scheduled' && !canStartRide && (
+                  <p className="ride_start_hint">
+                    Accept a passenger booking and verify every accepted passenger before starting this ride.
+                  </p>
+                )}
+
+                <section className="ride_booking_section" aria-label={`Bookings for ride from ${ride.origin} to ${ride.destination}`}>
+                  <h3>Passenger booking requests</h3>
+                  {loadingBookingRides.includes(ride._id) && <p className="ride_booking_message">Loading bookings...</p>}
+                  {bookingErrors[ride._id] && <p className="ride_booking_message error_text" role="alert">{bookingErrors[ride._id]}</p>}
+                  {!loadingBookingRides.includes(ride._id) && !bookingErrors[ride._id] && rideBookings.length === 0 && (
+                    <p className="ride_booking_message">No booking requests yet.</p>
+                  )}
+                  {rideBookings.map((booking) => (
+                    <article className="ride_booking_item" key={booking._id}>
+                      <div className="ride_booking_identity">
+                        <strong>{booking.passenger?.name || 'Passenger'}</strong>
+                        <span>{booking.passenger?.studentId || booking.passenger?.email}</span>
+                        {booking.passenger?.phone && <span>{booking.passenger.phone}</span>}
+                      </div>
+                      <span className={`ride_booking_status ride_booking_status--${booking.status}`}>
+                        {booking.status}
+                      </span>
+                      {booking.status === 'pending' && (
+                        <div className="ride_booking_actions">
+                          <button
+                            type="button"
+                            className="ride_booking_accept"
+                            onClick={() => handleBookingResponse(booking, 'accepted')}
+                            disabled={bookingActionId === booking._id}
+                          >
+                            {bookingActionId === booking._id ? 'Updating...' : 'Accept'}
+                          </button>
+                          <button
+                            type="button"
+                            className="ride_booking_reject"
+                            onClick={() => handleBookingResponse(booking, 'rejected')}
+                            disabled={bookingActionId === booking._id}
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      )}
+                      {booking.status === 'accepted' && (
+                        booking.otpVerifiedAt ? (
+                          <span className="passenger_verified" role="status">Passenger verified</span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="ride_booking_verify"
+                            onClick={() => setOtpBooking(booking)}
+                          >
+                            Verify OTP
+                          </button>
+                        )
+                      )}
+                    </article>
+                  ))}
+                </section>
               </article>
             );
           })}
         </div>
+      )}
+      {otpBooking && (
+        <OtpModal
+          bookingId={otpBooking._id}
+          onClose={() => setOtpBooking(null)}
+          onVerified={handleOtpVerified}
+        />
       )}
     </section>
   );

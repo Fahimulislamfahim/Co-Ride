@@ -8,6 +8,7 @@ import authRoutes from './routes/authRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import rideRoutes from './routes/rideRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
+import bookingRoutes from './routes/bookingRoutes.js';
 dotenv.config();
 
 
@@ -23,6 +24,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes); 
 app.use('/api/rides', rideRoutes);
 app.use('/api/profile', profileRoutes);
+app.use('/api/bookings', bookingRoutes);
 app.get('/', (req, res) => {
   res.send('CoRide API is running...');
 });
