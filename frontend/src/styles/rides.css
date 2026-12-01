@@ -10,7 +10,7 @@
   padding: 36px 16px 60px;
   position: relative;
   z-index: 1;
-  background: radial-gradient(ellipse at 50% 10%, #0c1833 0%, #060913 70%);
+  background: #f5f7fa;
 }
 
 .rides_shell {
@@ -97,7 +97,7 @@
   padding: 7px 14px;
   border-radius: var(--radius-full);
   border: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.04);
+  background: #ffffff;
   color: var(--text-secondary);
   font-family: var(--font-sans);
   font-size: 13px;
@@ -108,13 +108,19 @@
 
 .rides_chip_btn:hover {
   border-color: var(--border-highlight);
-  color: #ffffff;
+  color: #020617;
+  background: #f8fafc;
 }
 
 .rides_chip_btn--active {
-  background: var(--color-success-bg);
-  border-color: var(--border-active);
-  color: var(--primary-light);
+  background: #020617;
+  border-color: #020617;
+  color: #ffffff;
+}
+
+.rides_chip_btn--active:hover {
+  background: #1e293b;
+  color: #ffffff;
 }
 
 .rides_filter_inputs {
@@ -385,7 +391,7 @@
   border: none;
   border-radius: var(--radius-md);
   background: var(--grad-brand);
-  color: #020617;
+  color: #ffffff;
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 700;
@@ -476,14 +482,14 @@
   box-sizing: border-box;
   box-shadow: var(--shadow-card);
 }
-.form_feedback.booking_toast { background-color: #0f172a; }
+.form_feedback.booking_toast { background-color: #ffffff; }
 .booking_top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--text-primary); }
 .booking_meta { margin: 8px 0 0; color: var(--text-muted); font-size: 13px; }
 .booking_group_title { margin: 8px 0 0; font-size: 14px; color: var(--text-primary); }
 .booking_actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .booking_actions button { width: auto; margin: 0; padding: 10px 22px; }
 .booking_pending { color: #fbbf24; }
-.booking_active { color: #22d3ee; }
+.booking_active { color: #059669; }
 .booking_completed { color: #34d399; }
 .booking_rejected, .booking_cancelled { color: #f87171; }
 .review_form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }

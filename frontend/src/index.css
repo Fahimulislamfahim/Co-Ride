@@ -4,57 +4,57 @@
    ========================================================================== */
 
 :root {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Color Grading & Palette */
-  --bg-canvas: #060913;
-  --bg-card: rgba(13, 20, 36, 0.75);
-  --bg-card-hover: rgba(17, 26, 46, 0.82);
-  --bg-input: rgba(15, 23, 42, 0.65);
-  --bg-glass-subtle: rgba(255, 255, 255, 0.03);
+  /* Color Grading & Palette — Light Campus Theme matching LandingPage */
+  --bg-canvas: #f5f7fa;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --bg-input: #f8fafc;
+  --bg-glass-subtle: #f1f5f9;
 
-  /* Primary Brand - Electric Emerald & Cyan */
-  --primary: #10b981;
-  --primary-light: #34d399;
-  --primary-dark: #059669;
-  --primary-glow: rgba(16, 185, 129, 0.35);
-  --accent-cyan: #06b6d4;
-  --accent-cyan-light: #38bdf8;
-  --accent-indigo: #6366f1;
+  /* Primary Brand - Deep Slate & Emerald */
+  --primary: #059669;
+  --primary-light: #10b981;
+  --primary-dark: #047857;
+  --primary-glow: rgba(16, 185, 129, 0.22);
+  --accent-cyan: #059669;
+  --accent-cyan-light: #10b981;
+  --accent-indigo: #020617;
 
-  --grad-brand: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
-  --grad-brand-hover: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
-  --grad-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+  --grad-brand: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+  --grad-brand-hover: linear-gradient(135deg, #1e293b 0%, #020617 100%);
+  --grad-surface: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
 
   /* Status Colors */
-  --color-success: #10b981;
-  --color-success-bg: rgba(16, 185, 129, 0.12);
-  --color-success-border: rgba(16, 185, 129, 0.3);
+  --color-success: #059669;
+  --color-success-bg: #ecfdf5;
+  --color-success-border: #a7f3d0;
 
-  --color-warning: #f59e0b;
-  --color-warning-bg: rgba(245, 158, 11, 0.12);
-  --color-warning-border: rgba(245, 158, 11, 0.3);
+  --color-warning: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fde68a;
 
-  --color-danger: #f43f5e;
-  --color-danger-bg: rgba(244, 63, 94, 0.12);
-  --color-danger-border: rgba(244, 63, 94, 0.3);
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+  --color-danger-border: #fecaca;
 
   /* Borders & Highlights */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-highlight: rgba(255, 255, 255, 0.16);
-  --border-active: rgba(16, 185, 129, 0.5);
+  --border-subtle: #e2e8f0;
+  --border-highlight: #cbd5e1;
+  --border-active: #10b981;
 
   /* Typography */
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-primary: #020617;
+  --text-secondary: #1e293b;
+  --text-muted: #475569;
   --text-dim: #64748b;
 
   /* Shadows */
-  --shadow-card: 0 24px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --shadow-glow: 0 8px 30px -4px var(--primary-glow);
-  --shadow-input-focus: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 0 20px rgba(16, 185, 129, 0.15);
+  --shadow-card: 0 18px 40px -12px rgba(15, 23, 42, 0.1), 0 0 0 1px rgba(226, 232, 240, 0.9);
+  --shadow-glow: 0 10px 24px -6px rgba(15, 23, 42, 0.3);
+  --shadow-input-focus: 0 0 0 3px rgba(16, 185, 129, 0.2);
 
   /* Radii */
   --radius-sm: 8px;
@@ -73,7 +73,7 @@
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 
@@ -5188,4 +5188,536 @@ body::after {
     align-items: stretch;
     flex-direction: column-reverse;
   }
+}
+
+
+/* ==========================================================================
+   UNIFIED LIGHT CAMPUS THEME (Matches LandingPage Color Palette)
+   ========================================================================== */
+
+body,
+#root {
+  background-color: #f5f7fa;
+  color: #020617;
+}
+
+.auth_page,
+.profile_page,
+.admin_layout {
+  background: #f5f7fa !important;
+  color: #020617;
+}
+
+.auth_page::before,
+.profile_page::before,
+.admin_layout::before {
+  opacity: 0.25;
+}
+
+.auth_card,
+.profile_card,
+.ride_publish_card,
+.published_rides_card,
+.passenger_bookings_card,
+.admin_panel,
+.approval-card,
+.otp_modal {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(226, 232, 240, 0.8) !important;
+  color: #020617;
+}
+
+.admin_bar {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+  color: #020617 !important;
+}
+
+.admin_brand_title,
+.admin_name,
+.auth_title,
+.profile_name,
+.ride_publish_header h2,
+.published_rides_header h2,
+.dashboard_section_heading h2,
+.otp_modal_header h2,
+.approval-card__name {
+  color: #020617 !important;
+}
+
+.auth_subtitle,
+.profile_email,
+.ride_publish_header p,
+.published_rides_header p,
+.dashboard_section_heading p,
+.otp_modal_header p,
+.admin_session,
+.ride_status_message {
+  color: #475569 !important;
+}
+
+.form_label,
+.ride_detail_label,
+.published_ride_details dt,
+.driver_profile_details dt,
+.ride_status_control_label {
+  color: #475569 !important;
+}
+
+.form_input,
+.form_select,
+.ride_status_select {
+  background: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #020617 !important;
+}
+
+.form_input::placeholder {
+  color: #94a3b8 !important;
+}
+
+.form_input:focus,
+.form_select:focus,
+.ride_status_select:focus {
+  background: #ffffff !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18) !important;
+}
+
+.form_input option,
+.form_select option,
+.ride_status_select option {
+  background: #ffffff;
+  color: #020617;
+}
+
+.auth_submit,
+.save_profile_button {
+  background: #020617 !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.28) !important;
+}
+
+.auth_submit:hover:not(:disabled),
+.save_profile_button:hover:not(:disabled) {
+  background: #1e293b !important;
+}
+
+.action_btn,
+.back_button,
+.otp_modal_cancel {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.action_btn:hover,
+.back_button:hover,
+.otp_modal_cancel:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  color: #020617 !important;
+}
+
+.find_ride_btn {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #047857 !important;
+}
+
+.find_ride_btn:hover {
+  background: #d1fae5 !important;
+  color: #065f46 !important;
+}
+
+.logout_button,
+.cancel_ride_button,
+.approval-card__button--reject {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+}
+
+.logout_button:hover,
+.cancel_ride_button:hover,
+.approval-card__button--reject:hover {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+}
+
+.role_button {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+}
+
+.role_button_active {
+  background: #020617 !important;
+  border-color: #020617 !important;
+  color: #ffffff !important;
+}
+
+.driver_details_card,
+.published_ride_item,
+.passenger_booking_item,
+.ride_booking_item,
+.ride_bookings_section,
+.rides_filter_bar,
+.ride_details {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.published_ride_route strong,
+.published_ride_details dd,
+.driver_profile_details dd,
+.ride_booking_passenger strong,
+.ride_place,
+.ride_driver_name {
+  color: #020617 !important;
+}
+
+.plate_badge {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.ride_count,
+.dashboard_section_kicker,
+.profile_header_badge {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+
+.ride_status_scheduled {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+}
+
+.ride_status_en_route {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border: 1px solid #bfdbfe !important;
+}
+
+.ride_status_completed {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.ride_status_cancelled {
+  background: #fef2f2 !important;
+  color: #dc2626 !important;
+  border: 1px solid #fecaca !important;
+}
+
+.passenger_otp_box {
+  background: #ecfdf5 !important;
+  border: 1px solid #a7f3d0 !important;
+  color: #065f46 !important;
+}
+
+.passenger_otp_code {
+  color: #020617 !important;
+}
+
+.ride_map {
+  border-color: #e2e8f0 !important;
+}
+
+.otp_modal_backdrop {
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: blur(6px);
+}
+
+/* Crisp text contrast fixes across all components */
+.ride_booking_section h3,
+.passenger_my_bookings_header h3,
+.ride_booking_identity strong,
+.passenger_ride_item strong,
+.passenger_booking_item strong,
+.booking_top strong,
+.queue_chip_num,
+.admin_panel h2,
+.admin_panel h3 {
+  color: #020617 !important;
+}
+
+.profile_status,
+.ride_booking_status,
+.ride_booking_meta,
+.ride_booking_empty,
+.approval-card__meta,
+.approval-card__contact,
+.admin-dashboard__empty,
+.admin-dashboard__count,
+.booking_meta,
+.ride_update_loading {
+  color: #475569 !important;
+}
+
+.auth-message--error,
+.error_message,
+.admin-dashboard__notice--error,
+.error_text,
+.feedback_error,
+.profile_error_banner,
+.otp_modal_error,
+.ride_booking_status--rejected,
+.ride_booking_reject,
+.verification_badge--rejected {
+  color: #dc2626 !important;
+}
+
+.verification_badge--rejected {
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+}
+
+.verification_badge--pending,
+.doc_status_chip--pending,
+.ride_booking_status--pending {
+  color: #b45309 !important;
+  background: #fffbeb !important;
+  border-color: #fde68a !important;
+}
+
+.verification_badge--verified,
+.doc_status_chip--verified,
+.ride_booking_status--accepted,
+.otp_verified_badge {
+  color: #047857 !important;
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+
+.profile_actions button:hover:not(.logout_button),
+.back_button:hover,
+.auth_back_home_btn,
+.auth_back_home_btn:hover,
+.passenger_my_bookings_header button,
+.passenger_my_bookings_header button:hover {
+  color: #020617 !important;
+}
+
+.passenger_my_bookings_header button {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+}
+
+.ride_booking_accept,
+.ride_booking_verify {
+  background: #020617 !important;
+  color: #ffffff !important;
+  border-color: #020617 !important;
+}
+
+.ride_booking_accept:hover:not(:disabled),
+.ride_booking_verify:hover:not(:disabled) {
+  background: #1e293b !important;
+}
+
+.ride_booking_reject {
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+}
+
+.approval-card__button--approve {
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #a7f3d0 !important;
+}
+
+.approval-card__button--approve:hover:not(:disabled) {
+  background: #d1fae5 !important;
+}
+
+/* Perfect circular profile avatar + light native date/time picker icons */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"] {
+  color-scheme: light;
+}
+
+.profile_avatar_ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border-radius: 9999px !important;
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  box-shadow: 0 8px 20px -4px rgba(16, 185, 129, 0.28) !important;
+}
+
+.profile_avatar_ring .profile_avatar {
+  margin: 0 !important;
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 9999px !important;
+  background: #020617 !important;
+  color: #ffffff !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+}
+
+/* Compact driver profile sidebar so it fits cleanly without excess scrolling */
+.driver_dashboard_shell .main_profile_card {
+  padding: 20px 18px !important;
+  max-height: none !important;
+  overflow-y: visible !important;
+}
+
+.driver_dashboard_shell .profile_header_brand {
+  margin-bottom: 10px !important;
+}
+
+.driver_dashboard_shell .profile_avatar_container {
+  margin-bottom: 10px !important;
+}
+
+.driver_dashboard_shell .profile_avatar_ring .profile_avatar {
+  width: 56px !important;
+  height: 56px !important;
+  font-size: 22px !important;
+}
+
+.driver_dashboard_shell .profile_name {
+  font-size: 20px !important;
+  margin-bottom: 2px !important;
+}
+
+.driver_dashboard_shell .profile_email {
+  margin-bottom: 10px !important;
+  font-size: 13px !important;
+}
+
+.driver_dashboard_shell .profile_status_cluster {
+  margin-bottom: 14px !important;
+  gap: 6px !important;
+}
+
+.driver_dashboard_shell .driver_details_card {
+  padding: 12px 14px !important;
+  margin-bottom: 12px !important;
+}
+
+.driver_dashboard_shell .driver_details_title {
+  margin-bottom: 8px !important;
+  font-size: 13px !important;
+}
+
+.driver_dashboard_shell .driver_profile_details {
+  gap: 8px 10px !important;
+}
+
+.driver_dashboard_shell .driver_profile_details .detail_row dt {
+  font-size: 10.5px !important;
+}
+
+.driver_dashboard_shell .driver_profile_details .detail_row dd {
+  font-size: 12.5px !important;
+}
+
+.driver_dashboard_shell .plate_badge {
+  font-size: 11px !important;
+  padding: 3px 7px !important;
+  white-space: nowrap;
+}
+
+.driver_dashboard_shell .reviews_card,
+.driver_dashboard_shell .user_reviews_section {
+  padding: 10px 14px !important;
+  margin-bottom: 12px !important;
+}
+
+.driver_dashboard_shell .profile_actions {
+  gap: 8px !important;
+  margin-top: 10px !important;
+}
+
+.driver_dashboard_shell .profile_actions .action_btn,
+.driver_dashboard_shell .profile_actions .logout_button {
+  padding: 9px 12px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+}
+
+/* Compact Driver Workspace & Publish a Ride card */
+.driver_dashboard_content {
+  gap: 18px !important;
+}
+
+.dashboard_section_heading {
+  margin-bottom: 0 !important;
+}
+
+.dashboard_section_heading h2 {
+  margin: 4px 0 2px !important;
+  font-size: 22px !important;
+}
+
+.dashboard_section_heading p {
+  font-size: 13px !important;
+}
+
+.ride_publish_card,
+.published_rides_card {
+  padding: 20px 22px !important;
+}
+
+.ride_publish_header,
+.published_rides_header {
+  margin-bottom: 14px !important;
+}
+
+.ride_publish_header h2,
+.published_rides_header h2 {
+  font-size: 19px !important;
+  margin-bottom: 2px !important;
+}
+
+.ride_publish_header p,
+.published_rides_header p {
+  font-size: 13px !important;
+}
+
+.ride_form {
+  gap: 12px !important;
+}
+
+.ride_form_grid {
+  gap: 10px 14px !important;
+}
+
+.ride_form .form_field {
+  margin-bottom: 0 !important;
+  gap: 4px !important;
+}
+
+.ride_form .form_label {
+  font-size: 12px !important;
+}
+
+.ride_form .form_input,
+.ride_form .form_select {
+  padding: 9px 12px !important;
+  font-size: 13.5px !important;
+}
+
+.ride_publish_card .ride_map {
+  height: 215px !important;
+}
+
+.ride_form .auth_submit {
+  padding: 10px 18px !important;
+  margin-top: 2px !important;
 }
