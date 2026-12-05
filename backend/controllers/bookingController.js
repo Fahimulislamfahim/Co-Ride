@@ -9,10 +9,19 @@ import {
 } from 'node:crypto';
 import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
+import Review from '../models/Review.js';
 import Ride from '../models/Ride.js';
 
 const OTP_LIFETIME_MS = 5 * 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
+
+const fail = (status, message) => Object.assign(new Error(message), { status });
+
+const sendError = (res, error, fallback) => {
+  if (error.status) return res.status(error.status).json({ message: error.message });
+  console.error(fallback, error.message);
+  return res.status(500).json({ message: fallback });
+};
 
 const getOtpSecret = () => {
   const secret = process.env.OTP_SECRET || process.env.JWT_SECRET;
@@ -68,52 +77,118 @@ const toPublicBooking = (booking) => ({
   _id: booking._id,
   ride: booking.ride?._id || booking.ride,
   passenger: booking.passenger,
+  seats: booking.seats ?? 1,
   status: booking.status,
   otpExpiresAt: booking.otpExpiresAt,
   otpVerifiedAt: booking.otpVerifiedAt,
   createdAt: booking.createdAt,
 });
 
-export const createBooking = async (req, res) => {
-  const { rideId } = req.body;
+// Where a booking sits in the history shown to users.
+export const bookingState = (bookingStatus, rideStatus) => {
+  if (bookingStatus === 'rejected') return 'rejected';
+  if (rideStatus === 'cancelled') return 'cancelled';
+  if (rideStatus === 'completed') return bookingStatus === 'accepted' ? 'completed' : 'cancelled';
+  return bookingStatus === 'accepted' ? 'active' : 'pending';
+};
+
+export const requestSeatBooking = async (req, res) => {
+  const { rideId } = req.body ?? {};
+  const seats = Number(req.body?.seats ?? 1);
+
   if (!isValidObjectId(rideId)) {
     return res.status(400).json({ message: 'Invalid ride ID' });
   }
+  if (!Number.isInteger(seats) || seats < 1 || seats > 8) {
+    return res.status(400).json({ message: 'Seats must be a whole number between 1 and 8' });
+  }
 
   try {
-    const ride = await Ride.findById(rideId);
-    if (
-      !ride
-      || ride.status !== 'scheduled'
-      || ride.availableSeats < 1
-      || ride.departureDate <= new Date()
-    ) {
-      return res.status(404).json({ message: 'Ride is unavailable for booking' });
-    }
-    if (ride.driver.equals(req.user._id)) {
-      return res.status(400).json({ message: 'You cannot book your own ride' });
-    }
-
-    const existingBooking = await Booking.findOne({
-      ride: ride._id,
-      passenger: req.user._id,
-      status: { $in: ['pending', 'accepted'] },
+    let booking;
+    let availableSeats;
+    // The booking and the seat hold succeed or fail together.
+    await mongoose.connection.transaction(async (session) => {
+      [booking] = await Booking.create(
+        [{ ride: rideId, passenger: req.user._id, seats }],
+        { session }
+      );
+      const ride = await Ride.findOneAndUpdate(
+        {
+          _id: rideId,
+          driver: { $ne: req.user._id },
+          status: 'scheduled',
+          departureTime: { $gt: new Date() },
+          availableSeats: { $gte: seats },
+        },
+        { $inc: { availableSeats: -seats } },
+        { session, returnDocument: 'after' }
+      );
+      if (!ride) throw fail(409, 'This ride is no longer open or does not have enough seats');
+      availableSeats = ride.availableSeats;
     });
-    if (existingBooking) {
-      return res.status(409).json({ message: 'You already have an active booking for this ride' });
-    }
 
-    const booking = await Booking.create({
-      ride: ride._id,
-      passenger: req.user._id,
-    });
     return res.status(201).json({
       success: true,
-      message: 'Booking request sent',
+      message: `Request sent for ${seats} seat${seats === 1 ? '' : 's'}. Waiting for the driver.`,
       booking: toPublicBooking(booking),
+      availableSeats,
     });
   } catch (error) {
-    return res.status(500).json({ message: 'Could not create booking request' });
+    if (error.code === 11000) {
+      return res.status(409).json({ message: 'You have already requested this ride' });
+    }
+    return sendError(res, error, 'Could not request this seat');
+  }
+};
+
+export const respondToBookingRequest = async (req, res) => {
+  const { bookingId } = req.params;
+  const { status } = req.body ?? {};
+
+  if (!isValidObjectId(bookingId)) {
+    return res.status(400).json({ message: 'Invalid booking ID' });
+  }
+  if (!['accepted', 'rejected'].includes(status)) {
+    return res.status(400).json({ message: 'Status must be accepted or rejected' });
+  }
+
+  try {
+    let updatedBooking;
+    await mongoose.connection.transaction(async (session) => {
+      const booking = await Booking.findById(bookingId).session(session);
+      const ride = booking
+        && await Ride.findOne({ _id: booking.ride, driver: req.user._id }).session(session);
+      if (!ride) throw fail(404, 'Booking request not found');
+      if (booking.status !== 'pending') throw fail(409, 'This request has already been answered');
+      if (['completed', 'cancelled'].includes(ride.status)) {
+        throw fail(409, `This ride is already ${ride.status}`);
+      }
+
+      booking.status = status;
+      if (status === 'accepted') {
+        Object.assign(booking, generateTripOTP(booking._id.toString()));
+      }
+      await booking.save({ session });
+      updatedBooking = booking;
+
+      if (status === 'rejected') {
+        await Ride.updateOne(
+          { _id: ride._id },
+          { $inc: { availableSeats: booking.seats ?? 1 } },
+          { session }
+        );
+      }
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: status === 'accepted'
+        ? 'Booking accepted. The passenger can view their OTP in My Bookings.'
+        : 'Booking request rejected',
+      booking: toPublicBooking(updatedBooking),
+    });
+  } catch (error) {
+    return sendError(res, error, 'Could not respond to this request');
   }
 };
 
@@ -141,110 +216,86 @@ export const getRideBookings = async (req, res) => {
   }
 };
 
-export const getMyBookings = async (req, res) => {
-  try {
-    const bookings = await Booking.find({ passenger: req.user._id })
-      .select('+otpIv +otpCiphertext +otpAuthTag')
-      .populate({
-        path: 'ride',
-        populate: { path: 'driver', select: 'name phone vehicle' },
-      })
-      .sort({ createdAt: -1 })
-      .lean();
-
-    const passengerBookings = bookings.map((booking) => {
-      const result = toPublicBooking(booking);
-      result.ride = booking.ride;
-      if (
-        booking.status === 'accepted'
-        && !booking.otpVerifiedAt
-        && booking.otpExpiresAt > new Date()
-        && booking.otpIv
-        && booking.otpCiphertext
-        && booking.otpAuthTag
-      ) {
-        result.otp = decryptOtp(booking);
-      }
-      return result;
+const listBookings = async (userId, filter, { includeOtp = false } = {}) => {
+  let query = Booking.find(filter)
+    .sort({ createdAt: -1 })
+    .populate('passenger', 'name')
+    .populate({
+      path: 'ride',
+      select: 'driver origin destination departureTime farePerSeat status',
+      populate: { path: 'driver', select: 'name phone vehicle' },
     });
 
-    return res.status(200).json({ success: true, bookings: passengerBookings });
+  if (includeOtp) {
+    query = query.select('+otpIv +otpCiphertext +otpAuthTag');
+  }
+
+  const found = await query.lean();
+  const bookings = found.filter((booking) => booking.ride?.driver && booking.passenger);
+
+  const reviews = await Review.find({
+    reviewer: userId,
+    ride: { $in: bookings.map((booking) => booking.ride._id) },
+  }).lean();
+  const reviewed = new Set(reviews.map((review) => `${review.ride}:${review.reviewee}`));
+
+  return bookings.map((booking) => {
+    const { _id, seats, status, ride, passenger, otpExpiresAt, otpVerifiedAt } = booking;
+    const person = String(ride.driver._id) === String(userId) ? passenger : ride.driver;
+    const item = {
+      _id,
+      seats: seats ?? 1,
+      status,
+      state: bookingState(status, ride.status),
+      ride,
+      person,
+      otpExpiresAt,
+      otpVerifiedAt,
+      reviewed: reviewed.has(`${ride._id}:${person._id}`),
+    };
+
+    if (
+      includeOtp
+      && status === 'accepted'
+      && !otpVerifiedAt
+      && otpExpiresAt > new Date()
+      && booking.otpIv
+      && booking.otpCiphertext
+      && booking.otpAuthTag
+    ) {
+      item.otp = decryptOtp(booking);
+    }
+
+    return item;
+  });
+};
+
+export const getPassengerBookings = async (req, res) => {
+  try {
+    const bookings = await listBookings(
+      req.user._id,
+      { passenger: req.user._id },
+      { includeOtp: true }
+    );
+    return res.status(200).json({ success: true, bookings });
   } catch (error) {
-    return res.status(500).json({ message: 'Could not fetch your bookings' });
+    return sendError(res, error, 'Could not load your bookings');
   }
 };
 
-export const respondToBooking = async (req, res) => {
-  const { id } = req.params;
-  const { status } = req.body;
-  if (!isValidObjectId(id)) return res.status(400).json({ message: 'Invalid booking ID' });
-  if (!['accepted', 'rejected'].includes(status)) {
-    return res.status(400).json({ message: 'Status must be accepted or rejected' });
-  }
-
+export const getDriverBookingRequests = async (req, res) => {
   try {
-    const booking = await Booking.findById(id).populate('ride');
-    if (!booking || !booking.ride || !booking.ride.driver.equals(req.user._id)) {
-      return res.status(404).json({ message: 'Booking not found' });
-    }
-    if (booking.status !== 'pending') {
-      return res.status(409).json({ message: 'Only pending bookings can be responded to' });
-    }
-
-    if (status === 'rejected') {
-      const rejectedBooking = await Booking.findOneAndUpdate(
-        { _id: booking._id, status: 'pending' },
-        { $set: { status: 'rejected' } },
-        { new: true }
-      );
-      if (!rejectedBooking) {
-        return res.status(409).json({ message: 'Booking has already been updated' });
-      }
-      return res.status(200).json({
-        success: true,
-        message: 'Booking rejected',
-        booking: toPublicBooking(rejectedBooking),
-      });
-    }
-
-    const ride = await Ride.findOneAndUpdate(
-      { _id: booking.ride._id, status: 'scheduled', availableSeats: { $gt: 0 } },
-      { $inc: { availableSeats: -1 } },
-      { new: true }
-    );
-    if (!ride) return res.status(409).json({ message: 'No seats are available for this ride' });
-
-    let acceptedBooking;
-    try {
-      const otpData = generateTripOTP(booking._id.toString());
-      acceptedBooking = await Booking.findOneAndUpdate(
-        { _id: booking._id, status: 'pending' },
-        { $set: { status: 'accepted', ...otpData } },
-        { new: true }
-      );
-    } catch (error) {
-      await Ride.updateOne({ _id: ride._id }, { $inc: { availableSeats: 1 } });
-      throw error;
-    }
-
-    if (!acceptedBooking) {
-      await Ride.updateOne({ _id: ride._id }, { $inc: { availableSeats: 1 } });
-      return res.status(409).json({ message: 'Booking has already been updated' });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: 'Booking accepted. The passenger can view their OTP in My Bookings.',
-      booking: toPublicBooking(acceptedBooking),
-    });
+    const rideIds = await Ride.find({ driver: req.user._id }).distinct('_id');
+    const bookings = await listBookings(req.user._id, { ride: { $in: rideIds } });
+    return res.status(200).json({ success: true, bookings });
   } catch (error) {
-    return res.status(500).json({ message: 'Could not update booking' });
+    return sendError(res, error, 'Could not load booking requests');
   }
 };
 
 export const verifyTripOtp = async (req, res) => {
   const { id } = req.params;
-  const { otp } = req.body;
+  const { otp } = req.body ?? {};
   if (!isValidObjectId(id)) return res.status(400).json({ message: 'Invalid booking ID' });
   if (typeof otp !== 'string' || !/^\d{4}$/.test(otp)) {
     return res.status(400).json({ message: 'Enter the 4-digit passenger OTP' });
@@ -281,7 +332,7 @@ export const verifyTripOtp = async (req, res) => {
         otpExpiresAt: { $gt: new Date() },
       },
       { $inc: { otpAttempts: 1 } },
-      { new: true }
+      { returnDocument: 'after' }
     ).select('+otpHash');
 
     if (!attemptedBooking) {
@@ -315,7 +366,7 @@ export const verifyTripOtp = async (req, res) => {
           otpAuthTag: null,
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!verifiedBooking) {
       return res.status(409).json({ message: 'This passenger has already been verified' });

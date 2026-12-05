@@ -1,19 +1,21 @@
 import express from 'express';
 import {
-  createBooking,
-  getMyBookings,
+  getDriverBookingRequests,
+  getPassengerBookings,
   getRideBookings,
-  respondToBooking,
+  requestSeatBooking,
+  respondToBookingRequest,
   verifyTripOtp,
 } from '../controllers/bookingController.js';
 import { authorizeRoles, verifyToken } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-router.post('/', verifyToken, authorizeRoles('passenger'), createBooking);
-router.get('/my', verifyToken, authorizeRoles('passenger'), getMyBookings);
+router.post('/', verifyToken, authorizeRoles('passenger'), requestSeatBooking);
+router.get('/my', verifyToken, authorizeRoles('passenger'), getPassengerBookings);
+router.get('/requests', verifyToken, authorizeRoles('driver'), getDriverBookingRequests);
 router.get('/ride/:rideId', verifyToken, authorizeRoles('driver'), getRideBookings);
-router.patch('/:id/respond', verifyToken, authorizeRoles('driver'), respondToBooking);
+router.patch('/:bookingId/respond', verifyToken, authorizeRoles('driver'), respondToBookingRequest);
 router.post('/:id/verify-otp', verifyToken, authorizeRoles('driver'), verifyTripOtp);
 
 export default router;

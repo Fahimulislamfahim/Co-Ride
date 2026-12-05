@@ -21,7 +21,24 @@ const formatDate = (date) => {
   const parsedDate = new Date(date);
   return Number.isNaN(parsedDate.getTime())
     ? 'Not available'
-    : parsedDate.toLocaleDateString();
+    : parsedDate.toLocaleDateString('en-BD', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric' });
+};
+
+const formatTime = (date) => {
+  const parsedDate = new Date(date);
+  return Number.isNaN(parsedDate.getTime())
+    ? 'Not available'
+    : parsedDate.toLocaleTimeString('en-BD', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', hour12: true });
+};
+
+const formatLocation = (location) => {
+  if (typeof location === 'string') return location;
+  return location?.name || 'Location unavailable';
+};
+
+const formatFare = (fare) => {
+  const amount = Number(fare);
+  return Number.isFinite(amount) ? amount.toFixed(2) : 'Not available';
 };
 
 const getRideBookings = async (rideId) => {
@@ -29,7 +46,7 @@ const getRideBookings = async (rideId) => {
   return response.data.bookings || [];
 };
 
-const MyPublishedRides = ({ refreshKey = 0 }) => {
+const MyPublishedRides = ({ refreshKey = 0, onStatusChange }) => {
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -113,10 +130,10 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
     try {
       const response = await API.patch(`/bookings/${booking._id}/respond`, { status });
       setSuccessMessage(response.data.message);
-      if (status === 'accepted') {
+      if (status === 'rejected') {
         setRides((currentRides) => currentRides.map((ride) => (
-          ride._id === booking.ride
-            ? { ...ride, availableSeats: Math.max(0, ride.availableSeats - 1) }
+          String(ride._id) === String(booking.ride)
+            ? { ...ride, availableSeats: ride.availableSeats + (booking.seats ?? 1) }
             : ride
         )));
       }
@@ -139,6 +156,7 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
         ride._id === rideId ? { ...ride, status: response.data.ride.status } : ride
       )));
       setSuccessMessage(response.data.message);
+      onStatusChange?.();
     } catch (requestError) {
       setUpdateError(requestError.response?.data?.message || 'Could not update ride status');
     } finally {
@@ -159,6 +177,7 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
         ride._id === rideId ? { ...ride, status: response.data.ride.status } : ride
       )));
       setSuccessMessage('Ride cancelled successfully');
+      onStatusChange?.();
     } catch (requestError) {
       setUpdateError(requestError.response?.data?.message || 'Could not cancel ride');
     } finally {
@@ -213,22 +232,22 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
                 <div className="published_ride_route">
                   <div>
                     <span className="ride_detail_label">Origin</span>
-                    <strong>{ride.origin}</strong>
+                    <strong>{formatLocation(ride.origin)}</strong>
                   </div>
                   <span className="route_arrow" aria-hidden="true">→</span>
                   <div>
                     <span className="ride_detail_label">Destination</span>
-                    <strong>{ride.destination}</strong>
+                    <strong>{formatLocation(ride.destination)}</strong>
                   </div>
                   <span className={`ride_status_badge ride_status_${statusClass}`}>{status}</span>
                 </div>
 
                 <dl className="published_ride_details">
-                  <div><dt>Departure date</dt><dd>{formatDate(ride.departureDate)}</dd></div>
-                  <div><dt>Departure time</dt><dd>{ride.departureTime}</dd></div>
+                  <div><dt>Departure date</dt><dd>{formatDate(ride.departureDate ?? ride.departureTime)}</dd></div>
+                  <div><dt>Departure time</dt><dd>{formatTime(ride.departureTime)}</dd></div>
                   <div><dt>Available seats</dt><dd>{ride.availableSeats}</dd></div>
                   <div><dt>Total seats</dt><dd>{ride.totalSeats ?? ride.availableSeats}</dd></div>
-                  <div><dt>Split fare</dt><dd>{Number(ride.splitFare).toFixed(2)}</dd></div>
+                  <div><dt>Split fare</dt><dd>{formatFare(ride.splitFare ?? ride.farePerSeat)}</dd></div>
                 </dl>
                 <div className="ride_status_controls">
                   <label className="ride_status_control_label" htmlFor={`ride-status-${ride._id}`}>
@@ -265,7 +284,7 @@ const MyPublishedRides = ({ refreshKey = 0 }) => {
                   </p>
                 )}
 
-                <section className="ride_booking_section" aria-label={`Bookings for ride from ${ride.origin} to ${ride.destination}`}>
+                <section className="ride_booking_section" aria-label={`Bookings for ride from ${formatLocation(ride.origin)} to ${formatLocation(ride.destination)}`}>
                   <h3>Passenger booking requests</h3>
                   {loadingBookingRides.includes(ride._id) && <p className="ride_booking_message">Loading bookings...</p>}
                   {bookingErrors[ride._id] && <p className="ride_booking_message error_text" role="alert">{bookingErrors[ride._id]}</p>}
