@@ -11,6 +11,7 @@ import FindRidesPage from './pages/FindRidesPage';
 import VerificationBadge from './components/VerificationBadge';
 import Bookings from './components/Bookings';
 import UserReviews from './components/UserReviews';
+import EmergencyAlertModal from './components/EmergencyAlertModal';
 import { 
   Car, 
   ShieldAlert, 
@@ -39,6 +40,7 @@ function App() {
   const [showProfile, setShowProfile] = useState(false);
   const [showFindRides, setShowFindRides] = useState(false);
   const [showBookings, setShowBookings] = useState(false);
+  const [showEmergency, setShowEmergency] = useState(false);
   const [bookingRefreshKey, setBookingRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -136,7 +138,11 @@ function App() {
         <ProfilePage
           onBack={() => setShowProfile(false)}
           onUpdated={(u) => {
-            const updated = { ...currentUser, name: u.name };
+            const updated = {
+              ...currentUser,
+              name: u.name,
+              emergencyContact: u.emergencyContact,
+            };
             localStorage.setItem('user', JSON.stringify(updated));
             setCurrentUser(updated);
           }}
@@ -251,6 +257,14 @@ function App() {
             </button>
             <button
               type="button"
+              onClick={() => setShowEmergency(true)}
+              className="action_btn sos_trigger_btn"
+            >
+              <ShieldAlert size={16} />
+              <span>Emergency SOS</span>
+            </button>
+            <button
+              type="button"
               onClick={handleLogout}
               className="logout_button logout_profile"
             >
@@ -279,6 +293,13 @@ function App() {
           </div>
         )}
         </div>
+        {showEmergency && (
+          <EmergencyAlertModal
+            user={currentUser}
+            onClose={() => setShowEmergency(false)}
+            onOpenProfile={() => setShowProfile(true)}
+          />
+        )}
       </main>
     );
   }

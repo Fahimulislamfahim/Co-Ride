@@ -18,11 +18,11 @@ const bookingSchema = new mongoose.Schema(
     otpAttempts: { type: Number, default: 0, min: 0 },
     otpVerifiedAt: { type: Date, default: null },
   },
-  // Own collection: the shared database holds an older `bookings` collection with different indexes.
+
   { timestamps: true, collection: 'seatbookings' }
 );
 
-// One request per passenger per ride, also when two requests arrive at once.
+
 bookingSchema.index({ ride: 1, passenger: 1 }, { unique: true });
 
 const Booking = mongoose.model('Booking', bookingSchema);
