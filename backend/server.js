@@ -6,10 +6,10 @@ import { Server } from 'socket.io';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
-import profileRoutes from './routes/profileRoutes.js';
 import rideRoutes from './routes/rideRoutes.js';
-import rideSearchRoutes from './routes/rideSearchRoutes.js';
+import profileRoutes from './routes/profileRoutes.js';
 import bookingRoutes from './routes/bookingRoutes.js';
+import rideSearchRoutes from './routes/rideSearchRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import { initSocketServer } from './sockets/socketServer.js';
 
@@ -34,10 +34,10 @@ app.use('/uploads', express.static('uploads'));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
-app.use('/api/profile', profileRoutes);
-app.use('/api/rides', rideSearchRoutes);
 app.use('/api/rides', rideRoutes);
+app.use('/api/profile', profileRoutes);
 app.use('/api/bookings', bookingRoutes);
+app.use('/api/rides', rideSearchRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.get('/', (req, res) => {
   res.send('CoRide API is running...');
