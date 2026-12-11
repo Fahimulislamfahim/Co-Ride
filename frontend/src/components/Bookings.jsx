@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import API from '../services/api';
 import { formatDeparture } from '../utils/rideFilters';
+import { useSocket } from '../context/SocketContext';
 
 const STATES = {
   pending: 'Pending',
@@ -68,6 +69,8 @@ function Bookings({ mode, refreshKey = 0, onChange }) {
   const [feedback, setFeedback] = useState(null);
   const [busyId, setBusyId] = useState('');
   const [reload, setReload] = useState(0);
+  const socketCtx = useSocket();
+  const bookingsTick = socketCtx?.bookingsTick ?? 0;
 
   useEffect(() => {
     let active = true;
@@ -81,7 +84,7 @@ function Bookings({ mode, refreshKey = 0, onChange }) {
         if (active) setLoadError(err.response?.data?.message || 'Could not load bookings');
       });
     return () => { active = false; };
-  }, [url, refreshKey, reload]);
+  }, [url, refreshKey, reload, bookingsTick]);
 
   const respond = async (bookingId, status) => {
     setBusyId(bookingId);
@@ -89,6 +92,7 @@ function Bookings({ mode, refreshKey = 0, onChange }) {
     try {
       const res = await API.patch(`/bookings/${bookingId}/respond`, { status });
       setFeedback({ type: 'success', text: res.data.message });
+      setReload((n) => n + 1);
       onChange?.();
     } catch (err) {
       setFeedback({ type: 'error', text: err.response?.data?.message || 'Could not respond to this request' });

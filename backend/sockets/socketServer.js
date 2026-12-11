@@ -81,3 +81,11 @@ export const emitRideStatusUpdateLive = ({ passengerIds = [], rideId, status, me
         ioInstance.to(`ride_${rideId}`).emit('ride_status_update_live', eventPayload);
     }
 };
+
+export const emitRidesUpdated = (payload = {}) => {
+    if (!ioInstance) return;
+    ioInstance.emit('rides_updated', {
+        ...payload,
+        timestamp: new Date().toISOString(),
+    });
+};

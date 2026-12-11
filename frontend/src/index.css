@@ -5890,3 +5890,195 @@ input[type="datetime-local"] {
   margin: 6px 0 10px;
   word-break: break-word;
 }
+
+/* Driver Workspace Categorized Tabs + Notification Dot */
+.driver_tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+.driver_tab_btn {
+  flex: 1 1 160px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.driver_tab_btn:hover {
+  background: #f8fafc;
+  color: #020617;
+}
+
+.driver_tab_btn--active {
+  background: #020617;
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgba(2, 6, 23, 0.25);
+}
+
+.driver_tab_btn--active:hover {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+.driver_tab_badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.driver_tab_btn--active .driver_tab_badge {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.5);
+  color: #fecaca;
+}
+
+.driver_tab_dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #ef4444;
+  animation: lpPulse 1.4s infinite;
+}
+
+/* Find Rides <-> My Bookings Header Switcher */
+.rides_header_nav {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rides_bookings_switch_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: #020617 !important;
+  color: #ffffff !important;
+  border: 1px solid #020617 !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rides_bookings_switch_btn:hover {
+  background: #1e293b !important;
+  color: #ffffff !important;
+}
+
+/* Live Push Notification Toasts */
+.push_toast_container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(92vw, 360px);
+  pointer-events: none;
+}
+
+.push_toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.22);
+  color: #020617;
+}
+
+.push_toast_body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.push_toast_header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.push_toast_dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #10b981;
+  flex-shrink: 0;
+  animation: lpPulse 1.5s infinite;
+}
+
+.push_toast_title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #047857;
+  text-transform: capitalize;
+}
+
+.push_toast_msg {
+  margin: 0;
+  font-size: 12.5px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.push_toast_otp {
+  display: inline-block;
+  margin: 4px 0 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  width: fit-content;
+}
+
+.push_toast_close {
+  background: none;
+  border: none;
+  padding: 2px 6px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.push_toast_close:hover {
+  color: #020617;
+}

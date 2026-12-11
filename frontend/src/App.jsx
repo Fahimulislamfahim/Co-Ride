@@ -12,6 +12,7 @@ import VerificationBadge from './components/VerificationBadge';
 import Bookings from './components/Bookings';
 import UserReviews from './components/UserReviews';
 import EmergencyAlertModal from './components/EmergencyAlertModal';
+import { useSocket } from './context/SocketContext';
 import { 
   Car, 
   ShieldAlert, 
@@ -24,6 +25,7 @@ import {
   FileText,
   ArrowLeft,
   ClipboardList,
+  PlusCircle,
   Search
 } from 'lucide-react';
 
@@ -42,6 +44,32 @@ function App() {
   const [showBookings, setShowBookings] = useState(false);
   const [showEmergency, setShowEmergency] = useState(false);
   const [bookingRefreshKey, setBookingRefreshKey] = useState(0);
+  const [driverTab, setDriverTab] = useState('publish'); // 'publish' | 'requests' | 'rides'
+  const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
+
+  const socketCtx = useSocket();
+  const bookingsTick = socketCtx?.bookingsTick ?? 0;
+  const hasNewBookingRequest = socketCtx?.hasNewBookingRequest ?? false;
+  const clearBookingBadge = socketCtx?.clearBookingBadge;
+
+  useEffect(() => {
+    if (currentUser?.role !== 'driver') return undefined;
+    let active = true;
+    API.get('/bookings/requests')
+      .then((res) => {
+        if (!active) return;
+        const pending = (res.data.bookings || []).filter((b) => b.state === 'pending').length;
+        setPendingRequestsCount(pending);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [currentUser, bookingRefreshKey, bookingsTick]);
+
+  useEffect(() => {
+    if (driverTab === 'requests') {
+      clearBookingBadge?.();
+    }
+  }, [driverTab, clearBookingBadge]);
 
   useEffect(() => {
     if (currentUser?.role !== 'driver') return undefined;
@@ -65,6 +93,7 @@ function App() {
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    window.dispatchEvent(new Event('auth-changed'));
     setCurrentUser(null);
     setShowFindRides(false);
     setShowBookings(false);
@@ -113,6 +142,10 @@ function App() {
         <FindRidesPage
           onBack={() => setShowFindRides(false)}
           canBook={currentUser.role === 'passenger'}
+          onOpenBookings={() => {
+            setShowFindRides(false);
+            setShowBookings(true);
+          }}
         />
       );
     }
@@ -122,10 +155,23 @@ function App() {
         <main className="rides_page">
           <section className="rides_shell">
             <header className="rides_header">
-              <button type="button" onClick={() => setShowBookings(false)} className="back_button">
-                <ArrowLeft size={18} />
-                <span>Back to Dashboard</span>
-              </button>
+              <div className="rides_header_nav">
+                <button type="button" onClick={() => setShowBookings(false)} className="back_button">
+                  <ArrowLeft size={18} />
+                  <span>Back to Dashboard</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowBookings(false);
+                    setShowFindRides(true);
+                  }}
+                  className="action_btn rides_bookings_switch_btn"
+                >
+                  <Search size={16} />
+                  <span>Find a Ride</span>
+                </button>
+              </div>
             </header>
             <Bookings mode="passenger" />
           </section>
@@ -278,18 +324,79 @@ function App() {
             <div className="dashboard_section_heading">
               <span className="dashboard_section_kicker">Driver workspace</span>
               <h2>Manage your rides</h2>
-              <p>Publish a route, then keep passengers updated from one place.</p>
+              <p>Publish a route, respond to booking requests, and manage your trips.</p>
             </div>
-            <CreateRidePage onRideCreated={() => setRideRefreshKey((key) => key + 1)} />
-            <Bookings
-              mode="driver"
-              refreshKey={bookingRefreshKey}
-              onChange={() => setRideRefreshKey((key) => key + 1)}
-            />
-            <MyPublishedRides
-              refreshKey={rideRefreshKey}
-              onStatusChange={() => setBookingRefreshKey((key) => key + 1)}
-            />
+
+            <div className="driver_tabs" role="tablist" aria-label="Driver workspace sections">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={driverTab === 'publish'}
+                className={`driver_tab_btn ${driverTab === 'publish' ? 'driver_tab_btn--active' : ''}`}
+                onClick={() => setDriverTab('publish')}
+              >
+                <PlusCircle size={16} />
+                <span>Publish a Ride</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={driverTab === 'requests'}
+                className={`driver_tab_btn ${driverTab === 'requests' ? 'driver_tab_btn--active' : ''}`}
+                onClick={() => {
+                  setDriverTab('requests');
+                  clearBookingBadge?.();
+                }}
+              >
+                <ClipboardList size={16} />
+                <span>Booking Requests</span>
+                {(hasNewBookingRequest || pendingRequestsCount > 0) && (
+                  <span className="driver_tab_badge" aria-label={`${pendingRequestsCount} pending requests`}>
+                    <span className="driver_tab_dot" />
+                    {pendingRequestsCount > 0 && <span>{pendingRequestsCount}</span>}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={driverTab === 'rides'}
+                className={`driver_tab_btn ${driverTab === 'rides' ? 'driver_tab_btn--active' : ''}`}
+                onClick={() => setDriverTab('rides')}
+              >
+                <Car size={16} />
+                <span>My Published Rides</span>
+              </button>
+            </div>
+
+            {driverTab === 'publish' && (
+              <CreateRidePage
+                onRideCreated={() => {
+                  setRideRefreshKey((key) => key + 1);
+                  setDriverTab('rides');
+                }}
+              />
+            )}
+
+            {driverTab === 'requests' && (
+              <Bookings
+                mode="driver"
+                refreshKey={bookingRefreshKey}
+                onChange={() => {
+                  setRideRefreshKey((key) => key + 1);
+                  setBookingRefreshKey((key) => key + 1);
+                }}
+              />
+            )}
+
+            {driverTab === 'rides' && (
+              <MyPublishedRides
+                refreshKey={rideRefreshKey}
+                onStatusChange={() => setBookingRefreshKey((key) => key + 1)}
+              />
+            )}
           </div>
         )}
         </div>

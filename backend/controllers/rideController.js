@@ -1,6 +1,7 @@
 import Ride from '../models/Ride.js';
 import Booking from '../models/Booking.js';
 import mongoose from 'mongoose';
+import { emitRideStatusUpdateLive, emitRidesUpdated } from '../sockets/socketServer.js';
 
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
 const validStatuses = ['scheduled', 'en_route', 'completed', 'cancelled'];
@@ -125,6 +126,8 @@ export const createRide = async (req, res) => {
       farePerSeat: fare,
     });
 
+    emitRidesUpdated({ type: 'RIDE_CREATED', rideId: ride._id.toString() });
+
     return res.status(201).json({
       success: true,
       message: 'Ride published successfully',
@@ -232,6 +235,19 @@ export const updateRideStatus = async (req, res) => {
       return res.status(409).json({ message: 'The ride status just changed. Refresh and try again.' });
     }
 
+    const passengerIds = (await Booking.find({
+      ride: ride._id,
+      status: { $in: ['pending', 'accepted'] },
+    }).distinct('passenger')).map((id) => id.toString());
+
+    emitRideStatusUpdateLive({
+      passengerIds,
+      rideId: ride._id.toString(),
+      status,
+      message: `Your ride ${ride.origin?.name} → ${ride.destination?.name} is now ${status.replace('_', ' ')}.`,
+    });
+    emitRidesUpdated({ type: 'RIDE_STATUS_CHANGED', rideId: ride._id.toString(), status });
+
     return res.status(200).json({
       success: true,
       message: 'Ride status updated successfully',
@@ -272,6 +288,19 @@ export const cancelRide = async (req, res) => {
     if (!cancelled) {
       return res.status(409).json({ message: 'The ride status just changed. Refresh and try again.' });
     }
+
+    const passengerIds = (await Booking.find({
+      ride: ride._id,
+      status: { $in: ['pending', 'accepted'] },
+    }).distinct('passenger')).map((id) => id.toString());
+
+    emitRideStatusUpdateLive({
+      passengerIds,
+      rideId: ride._id.toString(),
+      status: 'cancelled',
+      message: `Your ride ${ride.origin?.name} → ${ride.destination?.name} was cancelled by the driver.`,
+    });
+    emitRidesUpdated({ type: 'RIDE_CANCELLED', rideId: ride._id.toString() });
 
     return res.status(200).json({
       success: true,

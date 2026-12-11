@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import API from '../services/api';
 import OtpModal from '../components/OtpModal';
+import { useSocket } from '../context/SocketContext';
 
 const statusLabels = {
   scheduled: 'Scheduled',
@@ -59,14 +60,15 @@ const MyPublishedRides = ({ refreshKey = 0, onStatusChange }) => {
   const [loadingBookingRides, setLoadingBookingRides] = useState([]);
   const [bookingActionId, setBookingActionId] = useState('');
   const [otpBooking, setOtpBooking] = useState(null);
+  const socketCtx = useSocket();
+  const bookingsTick = socketCtx?.bookingsTick ?? 0;
+  const ridesTick = socketCtx?.ridesTick ?? 0;
 
   useEffect(() => {
     let isActive = true;
     const fetchRides = async () => {
-      setLoading(true);
+      if (rides.length === 0) setLoading(true);
       setError('');
-      setBookingsByRide({});
-      setBookingErrors({});
 
       try {
         const response = await API.get('/rides/my');
@@ -105,7 +107,7 @@ const MyPublishedRides = ({ refreshKey = 0, onStatusChange }) => {
     return () => {
       isActive = false;
     };
-  }, [refreshKey]);
+  }, [refreshKey, bookingsTick, ridesTick]);
 
   const refreshRideBookings = async (rideId) => {
     setLoadingBookingRides((current) => [...new Set([...current, rideId])]);

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
   Calendar,
   CheckCircle2,
+  ClipboardList,
   Loader2,
   MapPin,
   Navigation,
@@ -15,6 +16,7 @@ import API from '../services/api';
 import RideCard from '../components/RideCard';
 import MapView from '../components/MapView';
 import ErrorBoundary from '../components/ErrorBoundary';
+import { useSocket } from '../context/SocketContext';
 import { CAMPUS_HUBS } from '../components/campusHubs';
 import {
   SORT_OPTIONS,
@@ -24,9 +26,12 @@ import {
 } from '../utils/rideFilters';
 import '../styles/rides.css';
 
-function FindRidesPage({ onBack, canBook }) {
+function FindRidesPage({ onBack, canBook, onOpenBookings }) {
   const today = todayInDhaka();
   const [form, setForm] = useState({ origin: '', destination: '', date: today, seats: 1 });
+  const formRef = useRef(form);
+  formRef.current = form;
+
   const [rides, setRides] = useState([]);
   const [selectedRide, setSelectedRide] = useState(null);
   const [filters, setFilters] = useState({ timeWindow: 'all', sortBy: 'earliest', maxFare: '' });
@@ -36,41 +41,64 @@ function FindRidesPage({ onBack, canBook }) {
   const controllerRef = useRef(null);
   const [bookingFeedback, setBookingFeedback] = useState(null);
   const [requestingId, setRequestingId] = useState('');
+  const socketCtx = useSocket();
+  const ridesTick = socketCtx?.ridesTick ?? 0;
 
   useEffect(() => () => controllerRef.current?.abort(), []);
 
   const handleChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   const handleFilter = (name, value) => setFilters((prev) => ({ ...prev, [name]: value }));
 
-  const handleSearch = async (e) => {
-    e.preventDefault();
+  const fetchRides = useCallback(async ({ silent = false } = {}) => {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
 
-    setLoading(true);
-    setError('');
-    setBookingFeedback(null);
+    const currentForm = formRef.current;
+    if (!silent) {
+      setLoading(true);
+      setError('');
+      setBookingFeedback(null);
+    }
+
     try {
-      const params = { seats: form.seats };
-      if (form.origin.trim()) params.origin = form.origin.trim();
-      if (form.destination.trim()) params.destination = form.destination.trim();
-      if (form.date) params.date = form.date;
+      const params = { seats: currentForm.seats };
+      if (currentForm.origin.trim()) params.origin = currentForm.origin.trim();
+      if (currentForm.destination.trim()) params.destination = currentForm.destination.trim();
+      if (currentForm.date) params.date = currentForm.date;
 
       const res = await API.get('/rides/search', { params, signal: controller.signal });
       const foundRides = res.data.rides || [];
       setRides(foundRides);
-      setSelectedRide(foundRides.length > 0 ? foundRides[0] : null);
+      setSelectedRide((prev) => {
+        if (prev) {
+          const match = foundRides.find((r) => r._id === prev._id);
+          if (match) return match;
+        }
+        return foundRides.length > 0 ? foundRides[0] : null;
+      });
       setHasSearched(true);
     } catch (err) {
       if (err.code === 'ERR_CANCELED') return;
-      setRides([]);
-      setSelectedRide(null);
-      setHasSearched(true);
-      setError(err.response?.data?.message || 'Could not search rides. Please try again.');
+      if (!silent) {
+        setRides([]);
+        setSelectedRide(null);
+        setHasSearched(true);
+        setError(err.response?.data?.message || 'Could not search rides. Please try again.');
+      }
     } finally {
-      if (controllerRef.current === controller) setLoading(false);
+      if (!silent && controllerRef.current === controller) setLoading(false);
     }
+  }, []);
+
+  // Auto-load on mount & auto-refresh when rides_updated arrives via Socket.IO
+  useEffect(() => {
+    fetchRides({ silent: ridesTick > 0 });
+  }, [fetchRides, ridesTick]);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    fetchRides({ silent: false });
   };
 
   const handleRequestSeat = async (ride) => {
@@ -105,10 +133,22 @@ function FindRidesPage({ onBack, canBook }) {
     <main className="rides_page">
       <section className="rides_shell">
         <header className="rides_header">
-          <button type="button" onClick={onBack} className="back_button" aria-label="Go back">
-            <ArrowLeft size={18} />
-            <span>Back to Dashboard</span>
-          </button>
+          <div className="rides_header_nav">
+            <button type="button" onClick={onBack} className="back_button" aria-label="Go back">
+              <ArrowLeft size={18} />
+              <span>Back to Dashboard</span>
+            </button>
+            {canBook && onOpenBookings && (
+              <button
+                type="button"
+                onClick={onOpenBookings}
+                className="action_btn rides_bookings_switch_btn"
+              >
+                <ClipboardList size={16} />
+                <span>My Bookings</span>
+              </button>
+            )}
+          </div>
           <h1 className="rides_title">Find a Ride</h1>
           <p className="rides_subtitle">
             Search verified DIU drivers heading your way. Keep &quot;Any&quot; selected to see all rides.

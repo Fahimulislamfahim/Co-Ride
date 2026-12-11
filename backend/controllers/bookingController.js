@@ -11,6 +11,11 @@ import mongoose from 'mongoose';
 import Booking from '../models/Booking.js';
 import Review from '../models/Review.js';
 import Ride from '../models/Ride.js';
+import {
+  emitRideRequest,
+  emitRideStatusUpdateLive,
+  emitRidesUpdated,
+} from '../sockets/socketServer.js';
 
 const OTP_LIFETIME_MS = 5 * 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
@@ -106,6 +111,7 @@ export const requestSeatBooking = async (req, res) => {
   try {
     let booking;
     let availableSeats;
+    let matchedRide;
     // The booking and the seat hold succeed or fail together.
     await mongoose.connection.transaction(async (session) => {
       [booking] = await Booking.create(
@@ -124,8 +130,18 @@ export const requestSeatBooking = async (req, res) => {
         { session, returnDocument: 'after' }
       );
       if (!ride) throw fail(409, 'This ride is no longer open or does not have enough seats');
+      matchedRide = ride;
       availableSeats = ride.availableSeats;
     });
+
+    emitRideRequest(matchedRide.driver.toString(), {
+      passengerName: req.user.name || 'A passenger',
+      seatsBooked: seats,
+      routeTitle: `${matchedRide.origin?.name || 'Origin'} → ${matchedRide.destination?.name || 'Destination'}`,
+      bookingId: booking._id.toString(),
+      rideId: matchedRide._id.toString(),
+    });
+    emitRidesUpdated({ type: 'SEATS_UPDATED', rideId: matchedRide._id.toString() });
 
     return res.status(201).json({
       success: true,
@@ -154,6 +170,7 @@ export const respondToBookingRequest = async (req, res) => {
 
   try {
     let updatedBooking;
+    let matchedRide;
     await mongoose.connection.transaction(async (session) => {
       const booking = await Booking.findById(bookingId).session(session);
       const ride = booking
@@ -170,6 +187,7 @@ export const respondToBookingRequest = async (req, res) => {
       }
       await booking.save({ session });
       updatedBooking = booking;
+      matchedRide = ride;
 
       if (status === 'rejected') {
         await Ride.updateOne(
@@ -179,6 +197,20 @@ export const respondToBookingRequest = async (req, res) => {
         );
       }
     });
+
+    const plainOtp = status === 'accepted' ? decryptOtp(updatedBooking) : null;
+    emitRideStatusUpdateLive({
+      passengerIds: [updatedBooking.passenger.toString()],
+      rideId: matchedRide._id.toString(),
+      status: status === 'accepted' ? 'booking_accepted' : 'booking_rejected',
+      message: status === 'accepted'
+        ? `Your seat request for ${matchedRide.origin?.name} → ${matchedRide.destination?.name} was accepted!`
+        : `Your seat request for ${matchedRide.origin?.name} → ${matchedRide.destination?.name} was declined.`,
+      extra: { bookingId: updatedBooking._id.toString(), otp: plainOtp },
+    });
+    if (status === 'rejected') {
+      emitRidesUpdated({ type: 'SEATS_UPDATED', rideId: matchedRide._id.toString() });
+    }
 
     return res.status(200).json({
       success: true,
