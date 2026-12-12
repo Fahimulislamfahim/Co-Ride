@@ -134,7 +134,7 @@ const MyPublishedRides = ({ refreshKey = 0, onStatusChange }) => {
       setSuccessMessage(response.data.message);
       if (status === 'rejected') {
         setRides((currentRides) => currentRides.map((ride) => (
-          ride._id === booking.ride
+          String(ride._id) === String(booking.ride)
             ? { ...ride, availableSeats: ride.availableSeats + (booking.seats ?? 1) }
             : ride
         )));
@@ -286,7 +286,7 @@ const MyPublishedRides = ({ refreshKey = 0, onStatusChange }) => {
                   </p>
                 )}
 
-                <section className="ride_booking_section" aria-label={`Bookings for ride from ${ride.origin} to ${ride.destination}`}>
+                <section className="ride_booking_section" aria-label={`Bookings for ride from ${formatLocation(ride.origin)} to ${formatLocation(ride.destination)}`}>
                   <h3>Passenger booking requests</h3>
                   {loadingBookingRides.includes(ride._id) && <p className="ride_booking_message">Loading bookings...</p>}
                   {bookingErrors[ride._id] && <p className="ride_booking_message error_text" role="alert">{bookingErrors[ride._id]}</p>}

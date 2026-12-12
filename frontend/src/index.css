@@ -1283,7 +1283,6 @@ body::after {
   pointer-events: none;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
-
 .ride_notice {
   margin-bottom: 16px;
   padding: 12px;
@@ -1548,7 +1547,6 @@ body::after {
   width: 100%;
   margin: 0;
 }
-
 @media (max-width: 640px) {
 
   .profile_card,
@@ -1592,7 +1590,6 @@ body::after {
     position: static;
   }
 }
-
 .approval_vehicle {
   display: grid;
   gap: 12px;
